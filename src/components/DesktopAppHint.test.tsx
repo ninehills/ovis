@@ -28,7 +28,7 @@ describe("the desktop app hint", () => {
   it("shows in the Mac app window, with a download link to the desktop app", async () => {
     await open(MAC_APP);
     expect(hint()).not.toBeNull();
-    expect(page.one<HTMLAnchorElement>('[data-testid="desktop-app-hint"] a').href).toBe("https://ovis.sh/");
+    expect(page.one<HTMLAnchorElement>('[data-testid="desktop-app-hint"] a').href).toBe("https://ovis.ninehills.tech/home/");
   });
 
   it.each([["a browser", SAFARI], ["the desktop app", ELECTRON]])("does not show in %s", async (_where, userAgent) => {

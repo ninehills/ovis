@@ -394,7 +394,7 @@ describe("deleting the account from Settings", () => {
     await until(() => buttons().includes("Sign out"));
     expect(shown()).not.toContain("To delete your account");
     await press("Manage account");
-    expect(sheet()).toContain("To delete your account, use the Ovis phone app, the desktop app or app.ovis.sh.");
+    expect(sheet()).toContain("To delete your account, use the Ovis phone app, the desktop app or ovis.ninehills.tech.");
     expect(document.body.querySelectorAll('button[data-action="delete-account"]')).toHaveLength(0);
     expect(fake.requests).not.toContain("DELETE /v1/account");
   });

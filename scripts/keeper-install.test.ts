@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { previousInstallers } from "./keeper-compat.test-helpers.ts";
 import { installServer } from "./server-install.ts";
-import { DIST_ARCHIVE, generateKeyPair, PTY_ASSETS, RELEASE_PUBLIC_KEY, releaseFile, SERVER_PLATFORMS, signManifest, writeManifest } from "./server-manifest.ts";
+import { DIST_ARCHIVE, generateKeyPair, PTY_ASSETS, releaseFile, SERVER_PLATFORMS, signManifest, writeManifest } from "./server-manifest.ts";
 
 const scratch = mkdtempSync(join(tmpdir(), "ovis-keeper-install-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
@@ -15,7 +15,7 @@ const host = '#!/bin/sh\n[ "$#" != 0 ] && exit 0\necho "pty-sidecar: usage: fixt
 const keeper = '#!/bin/sh\necho "Usage: ovis-acp-keeper ROOT" >&2\nexit 2\n';
 const version = "1.2.3";
 const shellFrom = (checkout: string) => readFileSync(join(checkout, "install.sh"), "utf8")
-  .replace(`RELEASE_PUBLIC_KEY="${RELEASE_PUBLIC_KEY}"`, `RELEASE_PUBLIC_KEY="${key.publicKey}"`)
+  .replace(/RELEASE_PUBLIC_KEY="[^"]*"/, `RELEASE_PUBLIC_KEY="${key.publicKey}"`)
   .replace(/\nmain "\$@"\n$/, '\n');
 const installer = shellFrom(join(import.meta.dir, ".."));
 const pinned = await previousInstallers(scratch);

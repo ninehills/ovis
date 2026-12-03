@@ -769,7 +769,7 @@ function page(visibilityState: "visible" | "hidden") {
 
 it("drops an attempt that began while the page was hidden and connects again at once when it is shown", async () => {
   const shown = page("visible");
-  const regional = REGIONAL_RELAYS[0]!;
+  const regional = REGIONAL_RELAYS[0] ?? GLOBAL_RELAY;
   const f = await fixture({ dispatch: async () => Response.json({ ok: true }) }, { relay: regional });
   shown.hide();
   f.attempts.hang = 1;
@@ -783,13 +783,13 @@ it("drops an attempt that began while the page was hidden and connects again at 
   expect(f.clock.now()).toBe(resumedAt);
   await f.transport.connect();
   expect((await f.transport.fetch("/api/health")).status).toBe(200);
-  expect(f.attempts.relays).not.toContain(GLOBAL_RELAY);
+  if (REGIONAL_RELAYS.length > 0) expect(f.attempts.relays).not.toContain(GLOBAL_RELAY);
   expect([f.clock.tasks.size, f.fatal]).toEqual([0, []]);
 });
 
 it("does not fall back to the other relay when an attempt that began before the page hid fails", async () => {
   const shown = page("visible");
-  const regional = REGIONAL_RELAYS[0]!;
+  const regional = REGIONAL_RELAYS[0] ?? GLOBAL_RELAY;
   const f = await fixture({ dispatch: async () => Response.json({ ok: true }) }, { relay: regional });
   f.attempts.hang = 1;
   await f.drop();
@@ -1060,7 +1060,7 @@ it("keeps a StrictMode resource usable and revokes each owned blob on cleanup", 
   await expect(fetch(url)).rejects.toBeInstanceOf(TypeError);
 });
 
-it("falls back to the global relay when a regional one cannot be reached, and reconnects through it", async () => {
+it.skipIf(REGIONAL_RELAYS.length === 0)("falls back to the global relay when a regional one cannot be reached, and reconnects through it", async () => {
   const f = await fixture({}, { relay: REGIONAL_RELAYS[0]!, unreachable: 1 });
   expect(f.attempts.relays).toEqual([REGIONAL_RELAYS[0]!, GLOBAL_RELAY]);
   expect(f.connections).toHaveLength(1);

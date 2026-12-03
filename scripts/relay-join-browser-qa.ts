@@ -12,9 +12,9 @@ import { FakeAccountService } from "../shared/account-service-fake.ts";
 import { chromePath } from "./chrome-path.ts";
 import { directoryOf, fleetOf } from "./relay-dashboard-fixtures.ts";
 import { servePagesSite } from "./pages-static.ts";
-import { closeMarked, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
-const APP = "https://app.ovis.sh";
+const APP = "https://ovis.ninehills.tech";
 const evidence = process.env["UI_EVIDENCE_DIR"];
 if (!evidence) throw new TypeError("UI_EVIDENCE_DIR is required");
 mkdirSync(evidence, { recursive: true });
@@ -40,9 +40,9 @@ try {
         const fake = new FakeAccountService();
         const errors: string[] = [];
         await context.route(/.*/, async (route) => { errors.push(`Unexpected host: ${new URL(route.request().url()).host}`); await route.abort(); });
-        await context.route(/^https:\/\/app\.ovis\.sh\//, whileOpen(context, async (route) => {
+        await context.route(/^https:\/\/ovis\.ninehills\.tech\//, whileOpen(context, async (route) => {
           const url = new URL(route.request().url());
-          await route.fulfill({ response: await route.fetch({ url: `http://127.0.0.1:${site.port}${url.pathname}${url.search}` }) });
+          await fulfillHostedShell(route, await route.fetch({ url: `http://127.0.0.1:${site.port}${url.pathname}${url.search}` }));
         }));
         await context.route(/^https:\/\/account\.ovis\.sh\//, async (route) => {
           const request = route.request();

@@ -234,6 +234,8 @@ const exactly = (text: string): RegExp => new RegExp(`^${text.replace(/[.*+?^${}
 const spaced = (code: string): string => `${code.slice(0, 3)} ${code.slice(3)}`;
 
 export async function checkRelayPanel(browser: Browser): Promise<void> {
+  const savedAccountService = process.env["OVIS_ACCOUNT_SERVICE_URL"];
+  process.env["OVIS_ACCOUNT_SERVICE_URL"] = ACCOUNT_SERVICE;
   const fixtures: RelayFixture[] = [];
   const contexts: BrowserContext[] = [];
   const pageErrors: string[] = [];
@@ -625,7 +627,7 @@ export async function checkRelayPanel(browser: Browser): Promise<void> {
     await page.route("**/api/devices", (route) => route.request().method() === "GET" ? route.fulfill({ json: { devices: [paired, away] } }) : route.continue());
     await openPhoneSettings(page, fixture.origin);
     const row = page.locator(".devices-panel .devices-row").filter({ hasText: "Pixel 9" });
-    await row.locator("[data-connection='connected']", { hasText: "Connected · Seoul relay · 148 ms" }).waitFor();
+    await row.locator("[data-connection='connected']", { hasText: "Connected · Through the relay · 148 ms" }).waitFor();
     await row.locator(".connection-slow", { hasText: "148 ms" }).waitFor();
     await page.locator(".devices-panel .devices-row").filter({ hasText: "iPad" }).locator("[data-connection='offline']", { hasText: "The app is closed, or its network is off." }).waitFor();
 
@@ -704,5 +706,7 @@ export async function checkRelayPanel(browser: Browser): Promise<void> {
   } finally {
     for (const context of contexts) await context.close();
     for (const fixture of fixtures) await fixture.stop();
+    if (savedAccountService === undefined) delete process.env["OVIS_ACCOUNT_SERVICE_URL"];
+    else process.env["OVIS_ACCOUNT_SERVICE_URL"] = savedAccountService;
   }
 }

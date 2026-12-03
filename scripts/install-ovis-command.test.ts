@@ -377,7 +377,7 @@ describe.skipIf(platform() === "win32")("the ovis launcher install.sh writes", (
       pc.noPlugin();
       const ran = pc.ovis(["add"]);
       expect(ran.code).toBe(1);
-      expect(ran.out.trim().split("\n")).toEqual(["ovis: Ovis is not installed on this PC. Install it with: curl -fsSL https://ovis.sh/install.sh | sh"]);
+      expect(ran.out.trim().split("\n")).toEqual(["ovis: Ovis is not installed on this PC. Install it with: curl -fsSL https://ovis.ninehills.tech/install.sh | sh"]);
       expect(pc.addCalls()).toEqual([]);
     }
   });
@@ -811,7 +811,7 @@ describe.skipIf(platform() === "win32")("install.sh --add", () => {
     expect(out).toContain("the phone step");
     expect(out).toContain(`Ovis: ${ADD_LINE}${pc.launcher} add\n`);
     expect(out).not.toContain(HINT_LINE);
-    expect(out).toContain(`Ovis: ${TOKEN_LINE} (https://github.com/devswha/ovis/blob/main/docs/relay.md#a-pc-with-no-screen)`);
+    expect(out).toContain(`Ovis: ${TOKEN_LINE} (https://github.com/ninehills/ovis/blob/main/docs/relay.md#a-pc-with-no-screen)`);
     expect(pc.addCalls()).toEqual([]);
     expect(JSON.parse(pc.ovis(["status"]).out)).toMatchObject({ root: join(pc.scratch, "plugin", "scripts"), command: "status" });
     const onPath = await pc.unattended([], { PATH: `${pc.bin}:${join(pc.scratch, ".local", "bin")}` });

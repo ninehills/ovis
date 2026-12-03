@@ -27,7 +27,7 @@ import type { RelaySocket } from "./channel.ts";
 import { failureOf, pairsAgainWithoutKey } from "./shellState.ts";
 import { base64url, getDevice } from "./device.ts";
 import { MemoryDeviceStore } from "./device.test.ts";
-import { GLOBAL_RELAY } from "../../../shared/relay-regions.ts";
+import { GLOBAL_RELAY, REGIONAL_RELAYS } from "../../../shared/relay-regions.ts";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => { for (const cleanup of cleanups.splice(0)) cleanup(); jest.useRealTimers(); });
@@ -548,10 +548,10 @@ for (const attack of ["welcome", "nonce", "ping", "auth-ok", "features", "assign
   });
 }
 
-const REGIONAL = "wss://relay-ap.ovis.sh";
+const REGIONAL = REGIONAL_RELAYS[0] ?? "wss://relay-ap.ovis.sh";
 
 for (const pairing of [false, true]) {
-  it(`offers relay hints and saves the regional relay the PC names${pairing ? " when pairing" : ""}`, async () => {
+  it.skipIf(REGIONAL_RELAYS.length === 0)(`offers relay hints and saves the regional relay the PC names${pairing ? " when pairing" : ""}`, async () => {
     const f = await fixture(pairing, undefined, undefined, { relay: GLOBAL_RELAY, hints: [REGIONAL, GLOBAL_RELAY] });
     f.allowAuth.resolve();
     const channel = await f.opening;
@@ -764,7 +764,7 @@ it("a phone the PC removed is refused at sign-in from a link without a code, and
   expect((await store.get(base.server_id))?.device_id).toBe(channel.device.device_id);
 });
 
-it("saves the regional relay a real PC names after its provisional WELCOME", async () => {
+it.skipIf(REGIONAL_RELAYS.length === 0)("saves the regional relay a real PC names after its provisional WELCOME", async () => {
   const f = relayFixture();
   cleanups.push(() => f.close());
   const keys = generateKeyPair();

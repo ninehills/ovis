@@ -210,7 +210,7 @@ describe("the hosted Manage account's ways to sign in", () => {
       const notMe = async (provider: AccountProvider): Promise<void> => { outcome = { account: session.account, provider, error: "web_sign_in_required" }; };
       await show(shell({ methods: async () => ({ identities: [way("github"), joined("google", 5)], history: [] }), notMe, methodsChange: () => outcome }));
       await press(notMeButton());
-      expect(alerts().map((alert) => alert.firstChild?.textContent)).toEqual(["Use Not me in the Ovis app or at app.ovis.sh."]);
+      expect(alerts().map((alert) => alert.firstChild?.textContent)).toEqual(["Use Not me in the Ovis app or at ovis.ninehills.tech."]);
     });
 
     it("offers no change to the ways in while this device's own way in settles, and says from when", async () => {
@@ -255,7 +255,7 @@ describe("the hosted Manage account's ways to sign in", () => {
     it("says where to use Not me where this sign-in has none to offer", async () => {
       await show(shell({ notMe: undefined, methods: async () => ({ identities: [way("github"), joined("google", 5)], history: [] }) }));
       expect(cards()[0]?.querySelector("button")).toBeNull();
-      expect(cards()[0]?.lastElementChild?.textContent).toBe("Use Not me in the Ovis app or at app.ovis.sh.");
+      expect(cards()[0]?.lastElementChild?.textContent).toBe("Use Not me in the Ovis app or at ovis.ninehills.tech.");
     });
 
     it("names in Recent changes a way in added by email and one taken back with Not me", async () => {

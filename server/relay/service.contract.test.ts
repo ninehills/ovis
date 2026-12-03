@@ -8,7 +8,7 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import { importPublicKey, openClientSecureChannel } from "../../shared/relay-e2ee.ts";
 import type { Transport } from "../../shared/relay-e2ee.ts";
 import { decodeOffer, validateOffer } from "../../shared/relay-offer.ts";
-import { GLOBAL_APP, GLOBAL_RELAY } from "../../shared/relay-regions.ts";
+import { GLOBAL_APP, GLOBAL_RELAY, REGIONAL_APPS, REGIONAL_RELAYS } from "../../shared/relay-regions.ts";
 import { normalizePairCode, PairCodeExpiredError, PairCodeGuest, splitPairCode } from "../../shared/relay-pair-code.ts";
 import { PAIR_CLOSE } from "../../relay/pair-room.ts";
 import { offerFromCode } from "../../src/lib/relay/pairCode.ts";
@@ -1033,7 +1033,7 @@ async function regionalFixture({ rtt = { global: 130, regional: 13 } as { global
   cleanup.push(() => relays.global.stop(), () => relays.regional.stop());
   const dir = stateDir ?? mkdtempSync(join(tmpdir(), "ovis-relay-region-"));
   if (!stateDir) cleanup.push(() => rmSync(dir, { recursive: true, force: true }));
-  const globalHost = named ? "relay.ovis.sh" : "global.test";
+  const globalHost = named ? new URL(GLOBAL_RELAY).hostname : "global.test";
   const synced = { global: deferred<void>(), regional: deferred<void>() };
   const lost = { global: deferred<void>(), regional: deferred<void>() };
   const probed: string[] = [];
@@ -1139,7 +1139,7 @@ it("names the global relay in new offers while the regional link is down, and re
   expect(f.service.status().phase).toBe("error");
 });
 
-it("keeps a PC whose OVIS_RELAY_URL names a regional relay on the global relay too, without measuring", async () => {
+it.skipIf(REGIONAL_RELAYS.length === 0)("keeps a PC whose OVIS_RELAY_URL names a regional relay on the global relay too, without measuring", async () => {
   const f = await regionalFixture({ named: "wss://relay-ap.ovis.sh" });
   expect((await f.post("/start")).status).toBe(200);
   await bounded(Promise.all([f.synced.global.promise, f.synced.regional.promise]));
@@ -1255,7 +1255,7 @@ it("a typed code made for an account: its answer names the account and the code,
 
 it("a relay that is not Ovis's own has no codes to type while the app is Ovis's, which looks for them on Ovis's relay", async () => {
   // named, since OVIS_RELAY_APP_URL is read when the options leave it out; a regional copy of Ovis's app looks on Ovis's relay too
-  for (const app of [GLOBAL_APP, "https://app-ap.ovis.sh"]) {
+  for (const app of [GLOBAL_APP, ...Object.values(REGIONAL_APPS)]) {
     const f = await fixture(false, { app });
     await f.start();
     const response = await f.request("/code", "POST");
@@ -1287,10 +1287,10 @@ it("Ovis's relay beside an app of its own: the code meets on Ovis's relay, where
 });
 
 it("end to end: the hosted app's code screen finds the PC through the relay and the phone pairs with what it gets", async () => {
-  const f = await fixture(false, { pairCodeRelay: "wss://relay.ovis.sh" });
+  const f = await fixture(false, { pairCodeRelay: GLOBAL_RELAY });
   await f.start();
   const minted = await mintCode(f);
-  const offer = await offerFromCode(minted.code, { connect: (url) => new WebSocket(url.replace("wss://relay.ovis.sh", `ws://127.0.0.1:${f.localRelay.port}`)) });
+  const offer = await offerFromCode(minted.code, { connect: (url) => new WebSocket(url.replace(GLOBAL_RELAY, `ws://127.0.0.1:${f.localRelay.port}`)) });
   expect(offer.server_id).toBe(minted.server_id);
   const paired = await client(f, offer);
   expect((await paired.http("/api/health")).status).toBe(200);

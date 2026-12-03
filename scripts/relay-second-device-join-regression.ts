@@ -21,9 +21,9 @@ import { translate } from "../src/lib/i18n.ts";
 import { deriveServerId } from "../shared/relay-server-proof.ts";
 import { chromePath } from "./chrome-path.ts";
 import { servePagesSite } from "./pages-static.ts";
-import { closeMarked, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
-const APP = "https://app.ovis.sh";
+const APP = "https://ovis.ninehills.tech";
 const evidence = process.env["UI_EVIDENCE_DIR"] || null;
 if (evidence) mkdirSync(evidence, { recursive: true });
 const root = join(import.meta.dir, "..");
@@ -72,9 +72,9 @@ try {
         const fake = new FakeAccountService();
         const errors: string[] = [];
         await context.route(/.*/, async (route) => { errors.push(`unexpected request ${route.request().url()}`); await route.abort(); });
-        await context.route(/^https:\/\/app\.ovis\.sh\//, whileOpen(context, async (route) => {
+        await context.route(/^https:\/\/ovis\.ninehills\.tech\//, whileOpen(context, async (route) => {
           const url = new URL(route.request().url());
-          await route.fulfill({ response: await route.fetch({ url: `http://127.0.0.1:${site.port}${url.pathname}${url.search}` }) });
+          await fulfillHostedShell(route, await route.fetch({ url: `http://127.0.0.1:${site.port}${url.pathname}${url.search}` }));
         }));
         await context.route(/^https:\/\/account\.ovis\.sh\//, async (route) => {
           const request = route.request();

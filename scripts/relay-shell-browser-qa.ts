@@ -48,7 +48,7 @@ import { assertCspClean, watchCsp } from "./csp-violations.ts";
 import type { CspWatch } from "./csp-violations.ts";
 import { servePagesSite } from "./pages-static.ts";
 import { relayBrowserSocket, relayServerTree } from "./relay-browser-bridge.ts";
-import { closeMarked, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 import type { RelayServerTree } from "./relay-browser-bridge.ts";
 import { relayShellQaVersions } from "./relay-shell-qa-versions.ts";
 import { openSettingsFolds, openSettingsPage } from "./settings-page.ts";
@@ -441,7 +441,7 @@ async function legacyRelayShellQa(tree: RelayServerTree): Promise<void> {
   };
 
   async function accountQa(): Promise<void> {
-    const APP = "https://app.ovis.sh";
+    const APP = "https://ovis.ninehills.tech";
     const ACCOUNT_SERVICE = "https://account.ovis.sh";
     const ACCT = "acct_github";
     const { FakeAccountService } = await import("../shared/account-service-fake.ts");
@@ -559,9 +559,9 @@ async function legacyRelayShellQa(tree: RelayServerTree): Promise<void> {
       contexts.push(context);
       const bridge = new Bridge();
       await bridgeRelay(context, bridge);
-      await context.route(/^https:\/\/app\.ovis\.sh\//, whileOpen(context, async (route) => {
+      await context.route(/^https:\/\/ovis\.ninehills\.tech\//, whileOpen(context, async (route) => {
         const url = new URL(route.request().url());
-        await route.fulfill({ response: await route.fetch({ url: `${origin}${url.pathname}${url.search}` }) });
+        await fulfillHostedShell(route, await route.fetch({ url: `${origin}${url.pathname}${url.search}` }));
       }));
       await context.route(/^https:\/\/account\.ovis\.sh\//, async (route) => {
         const request = route.request();
@@ -1679,8 +1679,8 @@ async function legacyRelayShellQa(tree: RelayServerTree): Promise<void> {
           await state(page, "pc-outdated").waitFor();
           await page.locator(".relay-shell-command").first().waitFor();
           assert.equal(await page.getByRole("button", { name: "Update now" }).count(), 0, "no Update button for an unmanaged install");
-          assert.match(await page.locator(".relay-shell-command").first().innerText(), /curl -fsSL https:\/\/ovis\.sh\/install\.sh \| sh/);
-          assert.match(await page.locator(".relay-shell-command").nth(1).innerText(), /herdr plugin install devswha\/ovis/);
+          assert.match(await page.locator(".relay-shell-command").first().innerText(), /curl -fsSL https:\/\/ovis\.ninehills\.tech\/install\.sh \| sh/);
+          assert.match(await page.locator(".relay-shell-command").nth(1).innerText(), /herdr plugin install ninehills\/ovis/);
           await shot19(page, "instructions");
           note(`pc-outdated (unmanaged): WELCOME ${below}, GET /api/updates managed=false -> installer one-liner and plugin steps, no Update button`);
           const enrolled = pc.devices.list(null).map((device) => device.id);

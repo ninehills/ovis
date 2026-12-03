@@ -196,7 +196,7 @@ describe("signing in on a PC's own page", () => {
     await press("Manage account");
     await until(() => document.body.querySelector('[data-testid="account-method-attached"]') !== null);
     expect(document.body.querySelector('[data-testid="account-method-attached"] button')).toBeNull();
-    expect(text(document.body.querySelector('[data-testid="account-method-attached"]')!)).toContain("Use Not me in the Ovis app or at app.ovis.sh.");
+    expect(text(document.body.querySelector('[data-testid="account-method-attached"]')!)).toContain("Use Not me in the Ovis app or at ovis.ninehills.tech.");
   });
 
   const signedInWith = async (provider: "github" | "google"): Promise<void> => {

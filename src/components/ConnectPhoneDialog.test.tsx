@@ -490,8 +490,7 @@ describe("Connect a phone on a phone", () => {
       return hints;
     };
     expect(await hint("https://app.example.test")).toEqual(["Type the code in app.example.test."]);
-    expect(await hint("https://app.ovis.sh")).toEqual([]);
-    expect(await hint("https://app-ap.ovis.sh")).toEqual([]);
+    expect(await hint("https://ovis.ninehills.tech")).toEqual([]);
     expect(await hint(undefined)).toEqual([]);
   });
 
@@ -507,7 +506,7 @@ describe("Connect a phone on a phone", () => {
       return hints;
     };
     expect(await hint("https://app.example.test")).toEqual(["app.example.test"]);
-    expect(await hint(undefined)).toEqual(["app.ovis.sh"]);
+    expect(await hint(undefined)).toEqual(["ovis.ninehills.tech"]);
   });
 
   it("pairs this phone through the relay in one tap: its own offer opens in this browser", async () => {

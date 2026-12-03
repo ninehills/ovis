@@ -39,9 +39,9 @@ import { CHECK_GAP_MS } from "../src/lib/relay/pcSweep.ts";
 import { chromePath } from "./chrome-path.ts";
 import { loadPagesSite, pagesResponse, type PagesSite } from "./pages-static.ts";
 import { relayBrowserSocket } from "./relay-browser-bridge.ts";
-import { closeMarked, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
-const APP = "https://app.ovis.sh";
+const APP = "https://ovis.ninehills.tech";
 const RELAY = "wss://relay.test";
 const LOAD_MS = 45_000;
 /** every page's clock stands still here (timers still run; each front page load moves it a minute), and the account last heard from both PCs five minutes before */
@@ -181,7 +181,7 @@ async function walkOne(browser: Browser, site: PagesSite, run: Run, arriveHere: 
     colorScheme: run.theme, locale: run.language === "ko" ? "ko-KR" : "en-US", serviceWorkers: "block" });
   cleanup.push(() => closeMarked(context));
   const fake = new FakeAccountService();
-  await context.route(/^https:\/\/app\.ovis\.sh\//, whileOpen(context, async (route) => {
+  await context.route(/^https:\/\/ovis\.ninehills\.tech\//, whileOpen(context, async (route) => {
     const url = new URL(route.request().url());
     // answered in this process: route.fetch's pooled sockets to a local server can hang up mid-load and leave the page waiting
     let answer = await pagesResponse(site, new Request(url));
@@ -190,7 +190,7 @@ async function walkOne(browser: Browser, site: PagesSite, run: Run, arriveHere: 
     for (let location = answer.headers.get("location"); answer.status >= 300 && answer.status < 400 && location?.startsWith("/"); location = answer.headers.get("location")) {
       answer = await pagesResponse(site, new Request(new URL(location, url)));
     }
-    await route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body: Buffer.from(await answer.arrayBuffer()) });
+    await fulfillHostedShell(route, answer);
   }));
   await context.route(/^https:\/\/account\.ovis\.sh\//, async (route) => {
     const request = route.request();

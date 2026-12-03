@@ -15121,7 +15121,8 @@ First public version.
 - Installable PWA, a mobile key bar, web push alerts and optional token auth.
 - Distribution as a herdr plugin.
 
-[Unreleased]: https://github.com/devswha/ovis/compare/v0.5.14...HEAD
+[Unreleased]: https://github.com/ninehills/ovis/compare/v0.5.15...HEAD
+[0.5.15]: https://github.com/ninehills/ovis/compare/v0.5.14...v0.5.15
 [0.5.14]: https://github.com/devswha/ovis/compare/v0.5.13...v0.5.14
 [0.5.13]: https://github.com/devswha/ovis/compare/v0.5.12...v0.5.13
 [0.5.12]: https://github.com/devswha/ovis/compare/v0.5.11...v0.5.12

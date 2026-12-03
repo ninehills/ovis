@@ -333,7 +333,7 @@ describe("RelayShellScreens", () => {
       expect(buttons.filter((button) => button.classList.contains("btn-primary"))).toEqual([]);
       await act(async () => { buttons[1]!.click(); });
       expect(pressed).toEqual(["google"]);
-      expect([...page.container.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://ovis.sh/privacy/"]);
+      expect([...page.container.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual(["https://ovis.ninehills.tech/privacy/"]);
     });
 
     it("holds every provider while one signs in, and offers the sign-in again after a refusal", async () => {

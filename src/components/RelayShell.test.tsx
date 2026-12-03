@@ -171,7 +171,7 @@ describe("the front page's account part", () => {
     const html = render({ ...props({ kind: "list", devices: [device("a".repeat(32), "home"), device("b".repeat(32), "office"), device("c".repeat(32), "laptop")] }), scoped: false, pcStatus, onCheckPcs: none });
     const text = html.replace(/<[^>]+>/g, "");
     expect(text).toContain("homeAnswers · Same Wi-Fi, direct · 9 ms");
-    expect(text).toContain("officeAnswers · Seoul relay · 148 ms");
+    expect(text).toContain("officeAnswers · Through the relay · 148 ms");
     expect(html).toContain('<span class="connection-slow">148 ms</span>');
     expect(text).toContain("laptopMachine offlineThe relay answered, but the PC did not. Checked just now.");
     expect(html.indexOf("Check now")).toBeLessThan(html.indexOf("home"));

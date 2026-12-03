@@ -261,7 +261,7 @@ describe.skipIf(platform() === "win32")("install.sh over an install under the ol
     expect(out).toContain("Installed devswha.ovis");
     expect(existsSync(join(pc.scratch, "legacy-stopped"))).toBe(true);
     const moved = join(pc.scratch, "herdr-config", "devswha.ovis", "env");
-    expect(readFileSync(moved, "utf8")).toBe("OVIS_TOKEN=kept-secret\n");
+    expect(readFileSync(moved, "utf8")).toBe("OVIS_TOKEN=kept-secret\nOVIS_RELAY_URL=wss://ovis.ninehills.tech\nOVIS_RELAY_APP_URL=https://ovis.ninehills.tech\nOVIS_ACCOUNT_SERVICE_URL=off\nOVIS_TELEMETRY=0\n");
     expect(statSync(moved).mode & 0o777).toBe(0o600);
     expect(readFileSync(join(pc.scratch, "herdr.calls"), "utf8")).toBe("plugin uninstall devswha.herdr-web-ui\n");
   });
@@ -281,7 +281,7 @@ describe.skipIf(platform() === "win32")("install.sh over an install under the ol
 describe.skipIf(platform() === "win32")("install.sh with a release from before the rename", () => {
   const LEGACY = "devswha.herdr-web-ui";
   const OLD_RELEASE = { OVIS_REF: "v0.4.13" };
-  const manifest = "https://raw.githubusercontent.com/devswha/ovis/v0.4.13/herdr-plugin.toml";
+  const manifest = "https://raw.githubusercontent.com/ninehills/ovis/v0.4.13/herdr-plugin.toml";
 
   for (const blocked of [false, true]) {
     const how = blocked ? "by its version when its manifest cannot be read" : "by its manifest";
@@ -361,7 +361,7 @@ describe.skipIf(platform() === "win32")("install.sh without a terminal", () => {
     const { out, exitCode } = await pc.unattended();
     expect(exitCode).toBe(0);
     expect(out).not.toContain(MENTION);
-    expect(pc.ghCalls()).toEqual(["api --hostname github.com --include user/starred/devswha/ovis"]);
+    expect(pc.ghCalls()).toEqual(["api --hostname github.com --include user/starred/ninehills/ovis"]);
   });
 
   it.concurrent("gives the link and asks nothing when the account has not starred", async () => {

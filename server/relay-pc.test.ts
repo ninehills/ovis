@@ -71,7 +71,7 @@ function unreachable(dialed: string[]) {
   };
 }
 
-it("adds a PC through the global relay when its regional relay cannot be reached", async () => {
+it.skipIf(REGIONAL_RELAYS.length === 0)("adds a PC through the global relay when its regional relay cannot be reached", async () => {
   const pc = { ...offer(), relay: REGIONAL_RELAYS[0]! };
   const key = await RelayPcKey.create(keyPath(), pc, () => true);
   const dialed: string[] = [];
@@ -87,7 +87,7 @@ it("never tries Ovis's relay for a PC on a relay of its own", async () => {
   expect(dialed).toEqual(["wss://relay.example"]);
 });
 
-it("keeps across a restart the relay the PC named on admission", async () => {
+it.skipIf(REGIONAL_RELAYS.length === 0)("keeps across a restart the relay the PC named on admission", async () => {
   const path = keyPath();
   const key = await RelayPcKey.create(path, { ...offer(), relay: GLOBAL_RELAY }, () => true);
   await key.update(key.offer.server_id, (current) => ({ ...(current ?? { ...key.offer, device_id: null, label: "x", public_spki: "", private_key: undefined as never }), device_id: "cd".repeat(8), relay: REGIONAL_RELAYS[0]! }));

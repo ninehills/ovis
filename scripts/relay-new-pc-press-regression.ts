@@ -31,9 +31,9 @@ import { importPublicKey } from "../shared/relay-e2ee.ts";
 import { chromePath } from "./chrome-path.ts";
 import { servePagesSite } from "./pages-static.ts";
 import { relayBrowserSocket } from "./relay-browser-bridge.ts";
-import { closeMarked, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
-const APP = "https://app.ovis.sh";
+const APP = "https://ovis.ninehills.tech";
 const ACCOUNT_SERVICE = "https://account.ovis.sh";
 const RELAY = "wss://relay.test";
 const PHONE = { width: 390, height: 844 } as const;
@@ -120,9 +120,9 @@ async function device(browser: Browser, site: string, size: Size, eligible: bool
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: mobile ? 3 : 1, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block", locale: "en-US" });
   cleanup.push(() => closeMarked(context));
   await context.addInitScript(() => { if (localStorage.getItem("ovis:settings") === null) localStorage.setItem("ovis:settings", JSON.stringify({ language: "en" })); });
-  await context.route(/^https:\/\/app\.ovis\.sh\//, whileOpen(context, async (route) => {
+  await context.route(/^https:\/\/ovis\.ninehills\.tech\//, whileOpen(context, async (route) => {
     const url = new URL(route.request().url());
-    await route.fulfill({ response: await route.fetch({ url: `${site}${url.pathname}${url.search}` }) });
+    await fulfillHostedShell(route, await route.fetch({ url: `${site}${url.pathname}${url.search}` }));
   }));
   const keys: string[] = [];
   await context.route(/^https:\/\/account\.ovis\.sh\//, async (route) => {

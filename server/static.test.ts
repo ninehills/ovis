@@ -97,7 +97,7 @@ describe("the hosted shell's policy", () => {
     expect([...hosted.keys()]).toEqual([...app.keys()]);
     const changed = [...app.keys()].filter((name) => app.get(name) !== hosted.get(name));
     expect(changed).toEqual(["connect-src", "media-src", "frame-src"]);
-    expect(hosted.get("connect-src")).toBe("connect-src 'self' wss: https://account.ovis.sh");
+    expect(hosted.get("connect-src")).toBe("connect-src 'self' wss:");
     expect(hosted.get("media-src")).toBe("media-src 'self' blob:");
     expect(hosted.get("frame-src")).toBe("frame-src 'self' blob:");
   });
@@ -115,10 +115,10 @@ describe("the PC's own pages and the account service", () => {
   const saved = process.env["OVIS_ACCOUNT_SERVICE_URL"];
   const restore = () => { if (saved === undefined) delete process.env["OVIS_ACCOUNT_SERVICE_URL"]; else process.env["OVIS_ACCOUNT_SERVICE_URL"] = saved; };
 
-  it("may reach account.ovis.sh by default, exactly the https origin OVIS_ACCOUNT_SERVICE_URL names, and nothing when it is off or not https", () => {
+  it("may reach account.ovis.sh when configured, and nothing when OVIS_ACCOUNT_SERVICE_URL is off by default or not https", () => {
     try {
       delete process.env["OVIS_ACCOUNT_SERVICE_URL"];
-      expect(connect()).toBe("connect-src 'self' https://account.ovis.sh");
+      expect(connect()).toBe("connect-src 'self'");
       process.env["OVIS_ACCOUNT_SERVICE_URL"] = "https://account.example.com/some/path";
       expect(connect()).toBe("connect-src 'self' https://account.example.com");
       process.env["OVIS_ACCOUNT_SERVICE_URL"] = "off";
@@ -133,7 +133,7 @@ describe("the PC's own pages and the account service", () => {
     const meta = (html: string) => /<meta name="ovis-pc-account-service" content="([^"]*)" \/>\n<\/head>/.exec(html)?.[1] ?? null;
     try {
       delete process.env["OVIS_ACCOUNT_SERVICE_URL"];
-      expect(meta(accountShell(shell))).toBe("https://account.ovis.sh");
+      expect(accountShell(shell)).toBe(shell);
       process.env["OVIS_ACCOUNT_SERVICE_URL"] = "https://account.example.com/some/path";
       expect(meta(accountShell(shell))).toBe("https://account.example.com");
       for (const value of ["off", "http://127.0.0.1:8787"]) {
@@ -143,10 +143,10 @@ describe("the PC's own pages and the account service", () => {
     } finally { restore(); }
   });
 
-  it("collects the mailbox from account.ovis.sh by default, and from none when the service is off", () => {
+  it("is turned off by default for mailbox collection, and rejects explicit off values", () => {
     try {
       delete process.env["OVIS_ACCOUNT_SERVICE_URL"];
-      expect(accountServiceUrl()).toBe("https://account.ovis.sh");
+      expect(() => accountServiceUrl()).toThrow("turned off");
       expect(accountServiceUrl("http://127.0.0.1:8787/v1")).toBe("http://127.0.0.1:8787");
       process.env["OVIS_ACCOUNT_SERVICE_URL"] = "off";
       expect(() => accountServiceUrl()).toThrow("turned off");

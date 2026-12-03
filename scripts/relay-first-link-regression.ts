@@ -35,13 +35,14 @@ import { exportPublicKey, generateKeyPair } from "../shared/relay-e2ee.ts";
 import { decodeOffer, encodeOffer } from "../shared/relay-offer.ts";
 import { deriveServerId } from "../shared/relay-server-proof.ts";
 import { chromePath } from "./chrome-path.ts";
+import { fulfillHostedShell } from "./relay-qa-teardown.ts";
 import { servePagesSite } from "./pages-static.ts";
 import { openSettingsPage } from "./settings-page.ts";
 
 /** What the signed-in page reads of its account by itself, whatever is pressed: the directory. */
 const OWN_READS: ReadonlySet<string> = new Set(["GET /v1/pcs"]);
 
-const APP = "https://app.ovis.sh";
+const APP = "https://ovis.ninehills.tech";
 const ACCOUNT_SERVICE = "https://account.ovis.sh";
 const ACCOUNT = "acct_first_link";
 const WIDTHS = [{ width: 390, height: 844 }, { width: 1440, height: 900 }] as const;
@@ -103,9 +104,9 @@ async function shellAt(browser: Browser, site: string, size: (typeof WIDTHS)[num
   const log: string[] = [];
   const refuse = { admissions: false };
   const context = await contextAt(browser, size, log, APP, refuse);
-  await context.route(/^https:\/\/app\.ovis\.sh\//, async (route) => {
+  await context.route(/^https:\/\/ovis\.ninehills\.tech\//, async (route) => {
     const url = new URL(route.request().url());
-    await route.fulfill({ response: await route.fetch({ url: `${site}${url.pathname}${url.search}` }) });
+    await fulfillHostedShell(route, await route.fetch({ url: `${site}${url.pathname}${url.search}` }));
   });
   // each relay connection the shell opens, with how many admissions the account service held as it opened
   const sockets: number[] = [];
@@ -226,6 +227,8 @@ async function pcPageAt(browser: Browser, origin: string, size: (typeof WIDTHS)[
 }
 
 const shellDir = join(import.meta.dir, "..", "dist-shell");
+const savedAccountService = process.env["OVIS_ACCOUNT_SERVICE_URL"];
+process.env["OVIS_ACCOUNT_SERVICE_URL"] = ACCOUNT_SERVICE;
 let code = 0;
 try {
   if (!existsSync(join(shellDir, "index.html"))) throw new Error("no dist-shell/: run bun run build:shell first");
@@ -269,6 +272,8 @@ try {
   code = 1;
   console.error("FAIL relay first link:", error);
 } finally {
+  if (savedAccountService === undefined) delete process.env["OVIS_ACCOUNT_SERVICE_URL"];
+  else process.env["OVIS_ACCOUNT_SERVICE_URL"] = savedAccountService;
   for (const close of cleanup.reverse()) {
     try { await close(); } catch { /* the run's own result stands */ }
   }

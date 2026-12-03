@@ -574,14 +574,14 @@ describe("which account service a page signs in with", () => {
     expect(accountServiceOf(page("http://127.0.0.1:8787"))).toBe("http://127.0.0.1:8787");
   });
 
-  it("signs a browser in from app.ovis.sh alone, the one page the service sends it back to, and the phone app anywhere", () => {
+  it("signs a browser in from ovis.ninehills.tech alone, the one page the service sends it back to, and the phone app anywhere", () => {
     const hosted = page("https://account.ovis.sh");
-    expect(shellAccountServiceOf(hosted, "https://app.ovis.sh", false)).toBe("https://account.ovis.sh");
+    expect(shellAccountServiceOf(hosted, "https://ovis.ninehills.tech", false)).toBe("https://account.ovis.sh");
     for (const copy of ["https://app-ap.ovis.sh", "https://preview.ovis-app.pages.dev", "http://127.0.0.1:7421"]) {
       expect(shellAccountServiceOf(hosted, copy, false)).toBeNull();
       expect(shellAccountServiceOf(hosted, copy, true)).toBe("https://account.ovis.sh");
     }
-    expect(shellAccountServiceOf(page(null), "https://app.ovis.sh", true)).toBeNull();
+    expect(shellAccountServiceOf(page(null), "https://ovis.ninehills.tech", true)).toBeNull();
   });
   it("offers GitHub alone unless the page names Apple too", () => {
     const named = (content: string | null) => ({ querySelector: () => (content === null ? null : { getAttribute: () => content }) });

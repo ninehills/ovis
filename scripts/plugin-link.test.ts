@@ -161,7 +161,7 @@ describe("ovis link, on the PC itself", () => {
     const text = out.join("");
     expect(text).toContain("ABCD-EFGH-JK");
     expect(text).toContain("MNPQ-RSTV-WX");
-    expect(text).toContain("On the other device, open app.ovis.sh, choose Pair with a code");
+    expect(text).toContain("On the other device, open ovis.ninehills.tech, choose Pair with a code");
     expect(text).toContain("On the other device, open app.example.test, choose Pair with a code");
     expect(text).toContain(pc.server_id.match(/.{4}/g)!.join(" "));
     expectQrCode(text);
@@ -614,7 +614,8 @@ describe("ovis link, on the PC itself", () => {
   });
 
   it("names the sign-ins of the link page only at the real account service: a test copy may ask for another", async () => {
-    for (const [service, named] of [[SERVICE, false], [DEFAULT_ACCOUNT_SERVICE, true]] as const) {
+    const cases = DEFAULT_ACCOUNT_SERVICE === "off" ? ([[SERVICE, false]] as const) : ([[SERVICE, false], [DEFAULT_ACCOUNT_SERVICE, true]] as const);
+    for (const [service, named] of cases) {
       const { code, text } = await linkToAccount({
         service,
         prepare: (fake) => fake.offerLinkPage(["github", "google"]),
@@ -2473,7 +2474,7 @@ describe("ovis link, on the PC itself", () => {
         expectQrCode(printed.text);
         expect(printed.text).not.toContain("\x1b");
         expect(printed.text).not.toContain("Press Enter");
-        expect(printed.text).toContain("Or, on that device, open app.ovis.sh, choose Pair with a code and type it.\n");
+        expect(printed.text).toContain("Or, on that device, open ovis.ninehills.tech, choose Pair with a code and type it.\n");
         expect(printed.out).toContain(`     Signed in. This PC is listed in your account as ${printed.service.pcs("acct_1")[0]?.label}.\n`);
         expect(printed.offers).toEqual(["100001"]);
       }
@@ -2490,7 +2491,7 @@ describe("ovis link, on the PC itself", () => {
       const late = await scanning({ settings: names });
       expect(late.out.slice(-2)).toEqual(["The code and the QR code no longer work.\n", "Stopped after 30 minutes. Run ovis add again.\n"]);
       const approve = await approving(names);
-      expect(approve.text).toContain("(the Ovis app or app.ovis.sh), choose Add on");
+      expect(approve.text).toContain("(the Ovis app or ovis.ninehills.tech), choose Add on");
       expect(approve.text).toContain("If it shows Join there instead, choose Join, then Ask to join or Type the number.");
     }
   });
@@ -2501,7 +2502,7 @@ describe("ovis link, on the PC itself", () => {
     expect(/open (\S+), choose Pair with a code/.exec(text)?.[1]).toBe("app.example.test:17541");
     expect(text).toContain("/opt/wrapper/bin/ovis-wrapper add again");
     expect(text).not.toMatch(/(^|[\s(`])ovis (add|link|pair|status|login)\b/m);
-    expect(text).not.toContain("app.ovis.sh");
+    expect(text).not.toContain("ovis.ninehills.tech");
     const refused = await scanning({ settings, isTty: false });
     expect(refused.text).toContain("Run /opt/wrapper/bin/ovis-wrapper add in a terminal");
     const approve = await approving(settings);

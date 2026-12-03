@@ -298,7 +298,7 @@ test("the staging setting does nothing with any account service but Ovis's stagi
   }
 });
 
-test("with the staging setting the PC uses the one relay OVIS_RELAY_URL names, a regional Ovis one included, and sends its pass there only", async () => {
+test.skipIf(REGIONAL_RELAYS.length === 0)("with the staging setting the PC uses the one relay OVIS_RELAY_URL names, a regional Ovis one included, and sends its pass there only", async () => {
   const regional = REGIONAL_RELAYS[0]!;
   const f = await fixture();
   expect((await f.nameAccount("acct_1")).status).toBe(204);
