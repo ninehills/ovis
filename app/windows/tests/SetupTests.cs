@@ -118,7 +118,7 @@ namespace Ovis
                         Equal(UpdateReason.None, Setup.Reason(Setup.ParsePlugin(List(Entry(id, "0.4.1", "local"))), "0.4.1", null, true, App));
                         Equal(UpdateReason.None, Setup.Reason(Setup.ParsePlugin(List(Entry(id, "0.4.1", "github", "0.9.0", "someone"))), "0.4.1", null, true, App));
                     }
-                    Equal(UpdateReason.Older, Setup.Reason(Setup.ParsePlugin(List(Entry(Links.PluginId, "0.4.1", "github", "0.9.0", "DevSwha"))), "0.4.1", null, true, App));
+                    Equal(UpdateReason.Older, Setup.Reason(Setup.ParsePlugin(List(Entry(Links.PluginId, "0.4.1", "github", "0.9.0", "NineHills"))), "0.4.1", null, true, App));
                     Equal(UpdateReason.None, Setup.Reason(Setup.ParsePlugin(List(Entry(Links.PluginId, "0.4.1"))), "0.4.1", null, true, null));
                 }),
                 Case("a prerelease of the app's version is older than it; a newer one is not", () =>
@@ -307,7 +307,7 @@ namespace Ovis
             return new KeyValuePair<string, Action>(name, body);
         }
 
-        private static string Entry(string id, string version, string kind = "github", string minHerdr = "0.9.0", string owner = "devswha")
+        private static string Entry(string id, string version, string kind = "github", string minHerdr = "0.9.0", string owner = "ninehills")
         {
             var root = (@"C:\Users\u\AppData\Roaming\herdr\plugins\" + id).Replace(@"\", @"\\");
             return "{\"enabled\":true,\"manifest_path\":\"" + root + "\\\\herdr-plugin.toml\",\"min_herdr_version\":\"" + minHerdr + "\",\"name\":\"Ovis\",\"platforms\":[\"linux\",\"macos\",\"windows\"],\"plugin_id\":\"" + id +
