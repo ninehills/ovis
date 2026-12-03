@@ -39,7 +39,7 @@ function setup(options: { version?: string; env?: Record<string, string>; status
   const timers: { fn: () => void; ms: number; cleared: boolean }[] = [];
   const telemetry = new Telemetry({
     stateDir, version: options.version ?? "0.4.1", env: options.env ?? {}, fetch: fake,
-    activeUrl: TEST_ACTIVE_URL, countsUrl: TEST_COUNTS_URL,
+    url: "https://telemetry.test/v1/events", activeUrl: TEST_ACTIVE_URL, countsUrl: TEST_COUNTS_URL,
     platform: "linux", arch: "x64", previousVersion: () => options.previous ?? null, runtime: options.runtime, countsOn: options.countsOn,
     now: () => clock.now, noticeGraceMs: options.grace ?? 0,
     setTimer: (fn, ms) => {

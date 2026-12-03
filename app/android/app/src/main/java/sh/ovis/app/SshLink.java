@@ -34,7 +34,7 @@ import org.json.JSONObject;
  */
 final class SshLink {
     static final String REMOTE_PATH = "export PATH=\"$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\"; ";
-    static final String INSTALL_COMMAND = "curl -fsSL https://ovis.sh/install.sh | sh";
+    static final String INSTALL_COMMAND = "curl -fsSL https://ovis.ninehills.tech/install.sh | sh";
 
     private SshLink() {}
 
@@ -572,8 +572,8 @@ final class SshLink {
     static final String INSTALLER_RUN =
         REMOTE_PATH + "script=$(mktemp) || exit 1; trap 'rm -f \"$script\"' EXIT; trap 'exit 143' HUP INT TERM; " +
         "( trap '' PIPE; while printf '\\n' 2>/dev/null; do sleep 2 >/dev/null 2>&1; done; kill -TERM 0 ) </dev/null 2>/dev/null & watch=$!; " +
-        "if ! curl -fsSL --max-time 120 https://ovis.sh/install.sh -o \"$script\" || ! head -n 1 \"$script\" | grep -q '^#!/bin/sh'; then " +
-        "kill \"$watch\" 2>/dev/null; echo 'The installer could not be downloaded from ovis.sh'; printf '\\novis-install-exit=1\\n'; exit 0; fi; " +
+        "if ! curl -fsSL --max-time 120 https://ovis.ninehills.tech/install.sh -o \"$script\" || ! head -n 1 \"$script\" | grep -q '^#!/bin/sh'; then " +
+        "kill \"$watch\" 2>/dev/null; echo 'The installer could not be downloaded from ovis.ninehills.tech'; printf '\\novis-install-exit=1\\n'; exit 0; fi; " +
         "printf '\\n' || exit 141; " +
         "OVIS_RUNTIME=herdr OVIS_NO_OPEN=1 sh \"$script\" </dev/null 2>&1; status=$?; " +
         "kill \"$watch\" 2>/dev/null; printf '\\novis-install-exit=%s\\n' \"$status\"";

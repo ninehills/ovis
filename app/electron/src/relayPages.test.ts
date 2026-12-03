@@ -5,10 +5,10 @@ import { desktopRelays, onPcPage, widenedHeaders, withRelays } from "./relayPage
 const ID = "0123456789abcdef0123456789abcdef";
 
 it("admits Ovis's relays, and a staging app's own wss relay, never another address", () => {
-  expect(desktopRelays({})).toEqual(["wss://relay.ovis.sh", "wss://relay-ap.ovis.sh"]);
+  expect(desktopRelays({})).toEqual(["wss://ovis.ninehills.tech"]);
   expect(desktopRelays({ OVIS_RELAY_URL: "wss://ovis-relay-staging.devswha.workers.dev" })).toContain("wss://ovis-relay-staging.devswha.workers.dev");
-  expect(desktopRelays({ OVIS_RELAY_URL: "https://relay.example" })).toEqual(["wss://relay.ovis.sh", "wss://relay-ap.ovis.sh"]);
-  expect(desktopRelays({ OVIS_RELAY_URL: "wss://relay.ovis.sh" })).toEqual(["wss://relay.ovis.sh", "wss://relay-ap.ovis.sh"]);
+  expect(desktopRelays({ OVIS_RELAY_URL: "https://relay.example" })).toEqual(["wss://ovis.ninehills.tech"]);
+  expect(desktopRelays({ OVIS_RELAY_URL: "wss://ovis.ninehills.tech" })).toEqual(["wss://ovis.ninehills.tech"]);
 });
 
 it("widens only connect-src, media-src and frame-src of the server's policy", () => {

@@ -1,4 +1,4 @@
-export const APP_ORIGIN = "https://app.ovis.sh";
+export const APP_ORIGIN = "https://ovis.ninehills.tech";
 
 /**
  * The first screen this build of the pages was made for: `hosted`, the hosted app's Connect a PC screen with this page
@@ -7,10 +7,10 @@ export const APP_ORIGIN = "https://app.ovis.sh";
  */
 export const APP_HOME = "hosted";
 
-export const ACCOUNT_SIGN_IN = true;
+export const ACCOUNT_SIGN_IN = false;
 
 /** The account service, which names the sign-ins it offers (`GET /v1/providers`), and those the app can draw, in its order. */
-export const ACCOUNT_SERVICE = "https://account.ovis.sh";
+export const ACCOUNT_SERVICE = "";
 export const ACCOUNT_PROVIDERS = ["github", "google", "apple"];
 
 /** The sign-ins a `/v1/providers` answer names, in the app's order, or null for an answer that names nothing readable. */

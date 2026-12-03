@@ -14,7 +14,7 @@ import { hasNativePlugin } from "../nativeApp.ts";
 
 export const DIRECT_PLUGIN = "OvisDirect";
 /** The hosted shell's origin: the plugin answers only a main-frame page of it, or of the app's own copy. */
-export const APP_ORIGIN = "https://app.ovis.sh";
+export const APP_ORIGIN = "https://ovis.ninehills.tech";
 
 /**
  * Whether this page asks the plugin at all: the hosted shell at APP_ORIGIN, or the app's own copy of the client at

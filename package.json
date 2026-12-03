@@ -1,13 +1,13 @@
 {
   "name": "ovis",
   "private": true,
-  "version": "0.5.14",
+  "version": "0.5.15",
   "type": "module",
   "description": "Ovis, the browser and phone client for herdr - live herdr workspaces, panes and agents in a web UI",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/devswha/ovis.git"
+    "url": "git+https://github.com/ninehills/ovis.git"
   },
   "scripts": {
     "dev": "bun --bun vite",

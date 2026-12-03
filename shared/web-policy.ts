@@ -1,6 +1,6 @@
 import { RENDER_PATH } from "./render-host.ts";
 
-export const DEFAULT_ACCOUNT_SERVICE = "https://account.ovis.sh";
+export const DEFAULT_ACCOUNT_SERVICE = "off";
 export const accountServiceOff = (value: string): boolean => value.trim().toLowerCase() === "off";
 
 /** The hosted shell's Pages `_headers` (scripts/shell-build.ts) caches by the same rules. */
@@ -83,8 +83,7 @@ export const CSP_DIRECTIVES = [
  * 'unsafe-inline'` and `font-src 'self' data:` among them, stays for the reasons given above.
  */
 const SHELL_SOURCES: Record<string, string> = {
-  // the account service the shell signs in to (docs/account.md); a self-hosted one is not added yet
-  "connect-src": `'self' wss: ${DEFAULT_ACCOUNT_SERVICE}`,
+  "connect-src": "'self' wss:",
   "media-src": "'self' blob:",
   "frame-src": "'self' blob:",
 };
@@ -92,14 +91,15 @@ const SHELL_SOURCES: Record<string, string> = {
 /**
  * The hosted shell's policy: `CONTENT_SECURITY_POLICY` with only the transport-related sources
  * changed (SHELL_SOURCES). `connect` adds origins the shell may fetch from: the hosted build passes
- * the regional copies of the app, whose build its first script compares (scripts/shell-build.ts).
+ * the account service (if enabled) and any regional copies of the app (scripts/shell-build.ts).
  */
-export function shellContentSecurityPolicy(connect: readonly string[] = []): string {
+export function shellContentSecurityPolicy(connect: readonly string[] = [], accountOrigin: string | null = accountServiceOrigin()): string {
+  const extraConnect = [...(accountOrigin ? [accountOrigin] : []), ...connect];
   return CSP_DIRECTIVES.map((directive) => {
     const name = directive.slice(0, directive.indexOf(" "));
     const sources = SHELL_SOURCES[name];
     if (sources === undefined) return directive;
-    return name === "connect-src" && connect.length ? `${name} ${sources} ${connect.join(" ")}` : `${name} ${sources}`;
+    return name === "connect-src" && extraConnect.length ? `${name} ${sources} ${extraConnect.join(" ")}` : `${name} ${sources}`;
   }).join("; ");
 }
 

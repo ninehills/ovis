@@ -57,8 +57,8 @@ it("tells a compiled server the installers put in place to run the installer aga
   expect(updater.status.managed).toBe(false);
   expect(updater.status.current_version).toBe("0.5.4");
   expect(updater.status.blocked_reason).toBe(INSTALLED_BINARY_REASON);
-  expect(INSTALLED_BINARY_REASON).toContain("curl -fsSL https://ovis.sh/install.sh | sh");
-  expect(INSTALLED_BINARY_REASON).toContain("irm https://ovis.sh/install.ps1 | iex");
+  expect(INSTALLED_BINARY_REASON).toContain("curl -fsSL https://ovis.ninehills.tech/install.sh | sh");
+  expect(INSTALLED_BINARY_REASON).toContain("irm https://ovis.ninehills.tech/install.ps1 | iex");
 });
 
 it("takes an installed server's version only from a small regular ovis-server.json that names a release's", async () => {

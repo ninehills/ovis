@@ -30,7 +30,7 @@ export const DIST_ARCHIVE = "ovis-dist.tar.gz";
  * and install.sh, install.ps1 and scripts/plugin-launch.ts trust no other key. A new key changes this line and the two
  * installers' copies of it (scripts/server-manifest.test.ts holds them equal).
  */
-export const RELEASE_PUBLIC_KEY = "C8+dOD0gpFHoy008ZqHO89vXutaLqlt5uWyIh250OiY=";
+export const RELEASE_PUBLIC_KEY = "TuooyalniHZ61jz26XPdvpIRTWWOBMbdfQNP7HLZK7Y=";
 
 export const releaseFile = (platform: ServerPlatform): string => `ovis-server-${platform}${platform === "windows-x64" ? ".exe" : ""}`;
 export const ptyFile = (asset: PtyAsset): string => `ovis-pty-sidecar-${asset}`;

@@ -191,7 +191,7 @@ export class RelayService {
     this.pinned = !staging && origin !== undefined && REGIONAL_RELAYS.includes(origin) ? origin : null;
     this.relay = origin === undefined || this.pinned ? GLOBAL_RELAY : origin;
     this.ovisRelays = options.ovisRelays ?? (staging ? [origin] : [GLOBAL_RELAY, ...REGIONAL_RELAYS]);
-    this.app = relayEndpoint(options.app ?? process.env["OVIS_RELAY_APP_URL"] ?? "https://app.ovis.sh", "https:");
+    this.app = relayEndpoint(options.app ?? process.env["OVIS_RELAY_APP_URL"] ?? "https://ovis.ninehills.tech", "https:");
     this.regionalRelays = this.pinned ? [this.pinned]
       : (options.regionalRelays ?? (origin === undefined ? REGIONAL_RELAYS : []))
         .map((relay) => relayEndpoint(relay, "wss:")).filter((relay) => relay !== this.relay);

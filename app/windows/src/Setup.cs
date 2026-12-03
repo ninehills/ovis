@@ -130,7 +130,7 @@ namespace Ovis
                     var repo = source == null ? null : Text(source, "repo");
                     // herdr 0.9.x names a GitHub install's owner and repo; one that does not is taken as ours
                     var fork = kind == "github" && owner != null && repo != null &&
-                               !(string.Equals(owner, "devswha", StringComparison.OrdinalIgnoreCase) && (string.Equals(repo, "ovis", StringComparison.OrdinalIgnoreCase) || string.Equals(repo, "herdr-web-ui", StringComparison.OrdinalIgnoreCase)));
+                               !(string.Equals(owner, "ninehills", StringComparison.OrdinalIgnoreCase) && (string.Equals(repo, "ovis", StringComparison.OrdinalIgnoreCase) || string.Equals(repo, "herdr-web-ui", StringComparison.OrdinalIgnoreCase)));
                     return new Plugin
                     {
                         Id = id,

@@ -271,7 +271,7 @@ function Remove-ItemProperty {
 }
 
 function Invoke-WebRequest {
-    if ("$($args[-1])" -like 'https://raw.githubusercontent.com/devswha/ovis/*/herdr-plugin.toml') {
+    if ("$($args[-1])" -like 'https://raw.githubusercontent.com/ninehills/ovis/*/herdr-plugin.toml') {
         if ($state.manifestBlocked) { throw 'Unable to connect to the remote server' }
         return @{ Content = "name = `"Ovis`"`nid = `"$($state.refId)`"" }
     }
@@ -1091,7 +1091,7 @@ exit /b 1
     try { $out = & $runJoin } finally { Remove-Item Env:\OVIS_JOIN -ErrorAction SilentlyContinue }
     Assert ($out.Message.Contains('That is not an Ovis invite') -and -not $out.Message.Contains($shown) -and $state.installs -eq $installs) "OVIS_JOIN of another shape must be refused before installing: $($out.Message)"
     $out = & $runJoin @{ Help = $true }
-    Assert (-not $out.Message -and $out.Said.StartsWith('usage: & ([scriptblock]::Create((irm https://ovis.sh/install.ps1))) [-Add | -JoinFile <path>]') -and ($out.Said -replace '\s+', ' ').Contains('shows in the process list to every user of this PC, so use -JoinFile or OVIS_JOIN instead') -and $state.installs -eq $installs -and -not $out.Starts) "-Help must say each option and install nothing: $($out.Message) $($out.Said)"
+    Assert (-not $out.Message -and $out.Said.StartsWith('usage: & ([scriptblock]::Create((irm https://ovis.ninehills.tech/install.ps1))) [-Add | -JoinFile <path>]') -and ($out.Said -replace '\s+', ' ').Contains('shows in the process list to every user of this PC, so use -JoinFile or OVIS_JOIN instead') -and $state.installs -eq $installs -and -not $out.Starts) "-Help must say each option and install nothing: $($out.Message) $($out.Said)"
     Remove-Item -LiteralPath $joinScript, $inviteFile -Force -ErrorAction SilentlyContinue
     $state.running = $true
     Write-Host 'PASS the join: -JoinFile, -Join and OVIS_JOIN give ovis join the line in its environment alone, with -Account and no input or at a terminal; each failure said and failing the install; herdr never given the line; lines of another shape, two ways, a join with -Add, and one with no account where nobody can answer refused before installing; -Help'

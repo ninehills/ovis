@@ -49,7 +49,7 @@ export const PLUGIN_BINARY_REASON = "Ovis runs here as the herdr plugin's compil
 export function installedBinaryAt(root: string, compiled: boolean): boolean {
   return compiled && /[\\/]ovis[\\/](?:releases[\\/][^\\/]+|bin)[\\/]?$/i.test(root);
 }
-export const INSTALLED_BINARY_REASON = "Ovis runs here as an installed release: update it by running the installer again (curl -fsSL https://ovis.sh/install.sh | sh, or irm https://ovis.sh/install.ps1 | iex on Windows), then restart Ovis.";
+export const INSTALLED_BINARY_REASON = "Ovis runs here as an installed release: update it by running the installer again (curl -fsSL https://ovis.ninehills.tech/install.sh | sh, or irm https://ovis.ninehills.tech/install.ps1 | iex on Windows), then restart Ovis.";
 
 export const RELEASE_FOLDER_REASON = "This server runs from an installed update's folder, not from its source checkout. Restart Ovis from its source checkout (the herdr plugin's Stop, then Start, or bun run start there) to update.";
 

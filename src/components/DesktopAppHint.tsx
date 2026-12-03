@@ -12,7 +12,7 @@ declare const __APP_VERSION__: string;
 
 const KEY = "ovis:desktop-app-hint-dismissed";
 /** The home page offers the Apple silicon and the Intel build: the Mac app's web view cannot tell which this Mac needs. */
-const DOWNLOAD = "https://ovis.sh/";
+const DOWNLOAD = "https://ovis.ninehills.tech/home/";
 
 /**
  * The first stable release whose desktop app signs in to an account. This page ships with its server's release,

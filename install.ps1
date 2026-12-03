@@ -1,4 +1,4 @@
-# Native Windows install: irm https://ovis.sh/install.ps1 | iex
+# Native Windows install: irm https://ovis.ninehills.tech/install.ps1 | iex
 # Installs herdr when missing, then the release's compiled server into %LOCALAPPDATA%\ovis: ovis-server.exe and the
 # built client, taken only once the release's ovis-server.json carries a valid signature by the key pinned below
 # ($releasePublicKey) and each file has the size and SHA-256 it names, linked into herdr as a plugin that runs it.
@@ -29,7 +29,7 @@ param(
 
 & {
 $ErrorActionPreference = 'Stop'
-$usage = 'usage: & ([scriptblock]::Create((irm https://ovis.sh/install.ps1))) [-Add | -JoinFile <path>] [-Account <id>] [-NoService] [-Headless] [-Help]'
+$usage = 'usage: & ([scriptblock]::Create((irm https://ovis.ninehills.tech/install.ps1))) [-Add | -JoinFile <path>] [-Account <id>] [-NoService] [-Headless] [-Help]'
 if ($Help) {
     Write-Host $usage
     Write-Host @'
@@ -47,9 +47,9 @@ Installs Ovis for this Windows account (and herdr where it is missing), and leav
   -Headless          with nobody of this account signed in at this PC, start herdr without a desktop
   -Help              this text
 
-irm https://ovis.sh/install.ps1 | iex passes no arguments: set the variables instead, OVIS_ADD=1,
+irm https://ovis.ninehills.tech/install.ps1 | iex passes no arguments: set the variables instead, OVIS_ADD=1,
 OVIS_ADD_ACCOUNT=<id>, OVIS_JOIN=<line> (taken out of this session once read), OVIS_NO_SERVICE=1,
-OVIS_HEADLESS=1, OVIS_REF=<branch or tag>. More: https://github.com/devswha/ovis/blob/main/INSTALL.md
+OVIS_HEADLESS=1, OVIS_REF=<branch or tag>. More: https://github.com/ninehills/ovis/blob/main/INSTALL.md
 '@
     return
 }
@@ -278,7 +278,7 @@ if ($runtime -eq 'herdr-core' -and ($env:OVIS_FROM_SOURCE -eq '1' -or ($Ref -and
 }
 $leavingCore = $runtime -eq 'herdr' -and $coreInstalled
 function Get-LatestRef {
-    $latest = Run-Tool git @('ls-remote', '--tags', '--refs', 'https://github.com/devswha/ovis.git', 'v*') |
+    $latest = Run-Tool git @('ls-remote', '--tags', '--refs', 'https://github.com/ninehills/ovis.git', 'v*') |
         ForEach-Object { if ($_ -match 'refs/tags/(v\d+\.\d+\.\d+)$') { $Matches[1] } } |
         Sort-Object { [version]$_.Substring(1) } | Select-Object -Last 1
     if (-not $latest) { throw 'Could not find the latest app release on GitHub. Check your connection and run this again.' }
@@ -287,7 +287,7 @@ function Get-LatestRef {
 
 # The public half of the key every release's ovis-server.json is signed with: scripts/server-manifest.ts
 # RELEASE_PUBLIC_KEY, which the release jobs check against too. Nothing else can stand in for it.
-$releasePublicKey = 'C8+dOD0gpFHoy008ZqHO89vXutaLqlt5uWyIh250OiY='
+$releasePublicKey = 'TuooyalniHZ61jz26XPdvpIRTWWOBMbdfQNP7HLZK7Y='
 
 # Ed25519 verification (RFC 8032, section 5.1.7), which neither Windows PowerShell nor .NET has built in: compiled
 # once with Add-Type. It is used only after it accepts RFC 8032's test vector 2 and refuses that signature over
@@ -379,7 +379,7 @@ function Test-Ed25519([byte[]]$PublicKey, [byte[]]$Message, [byte[]]$Signature) 
 
 # Where releases come from: OVIS_RELEASES_URL (https://, or a file:// folder for tests), else GitHub's downloads.
 function Get-ReleasesBase {
-    $base = if ($env:OVIS_RELEASES_URL) { $env:OVIS_RELEASES_URL.TrimEnd('/') } else { 'https://github.com/devswha/ovis/releases/download' }
+    $base = if ($env:OVIS_RELEASES_URL) { $env:OVIS_RELEASES_URL.TrimEnd('/') } else { 'https://github.com/ninehills/ovis/releases/download' }
     if ($base -notmatch '^https://[^/]' -and $base -notmatch '^file:///') {
         throw "OVIS_RELEASES_URL must be an https:// address or a file:// folder (file:///C:/path); $base is neither"
     }
@@ -1105,6 +1105,35 @@ function Get-SettingsText([string]$Dir) {
         }
     }) -join "`n"
 }
+function Ensure-SelfHostEnv([string]$Dir) {
+    if (-not $Dir) { return }
+    New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+    $envPath = Join-Path $Dir 'env'
+    $dotEnvPath = Join-Path $Dir '.env'
+    $existing = @()
+    foreach ($f in $envPath, $dotEnvPath) {
+        if (Test-Path -LiteralPath $f -PathType Leaf) { $existing += [IO.File]::ReadAllLines($f) }
+    }
+    $lines = if (Test-Path -LiteralPath $envPath -PathType Leaf) { @([IO.File]::ReadAllLines($envPath)) } else { @() }
+    $defaults = @(
+        @('OVIS_RELAY_URL', 'wss://ovis.ninehills.tech'),
+        @('OVIS_RELAY_APP_URL', 'https://ovis.ninehills.tech'),
+        @('OVIS_ACCOUNT_SERVICE_URL', 'off'),
+        @('OVIS_TELEMETRY', '0')
+    )
+    $added = $false
+    foreach ($pair in $defaults) {
+        $k = $pair[0]; $v = $pair[1]
+        if (-not ($existing | Where-Object { $_ -match "^\s*$([regex]::Escape($k))\s*=" })) {
+            $lines += "$k=$v"
+            $added = $true
+        }
+    }
+    if ($added) {
+        [IO.File]::WriteAllText("$envPath.new", (($lines | ForEach-Object { "$_`n" }) -join ''), $utf8)
+        Move-Item -Force -LiteralPath "$envPath.new" -Destination $envPath
+    }
+}
 # The settings on herdr-core, as install.sh's core_settings writes them: the runtime and the hc found, in env, and the lines
 # that named another runtime or hc taken out of env and .env, each by a copy moved over it, so a run cut off leaves it whole
 function Write-CoreSettings([string]$Core) {
@@ -1120,6 +1149,7 @@ function Write-CoreSettings([string]$Core) {
         [IO.File]::WriteAllText("$file.new", (($kept | ForEach-Object { "$_`n" }) -join ''), $utf8)
         Move-Item -Force -LiteralPath "$file.new" -Destination $file
     }
+    Ensure-SelfHostEnv $coreSettings
 }
 # Before anything changes, the herdr plugin's settings a move to herdr-core carries over: the folder holding them (herdr's
 # config dir of a plugin id that has any), or refused where two ids, or Ovis's own settings dir, hold other settings (case
@@ -1422,7 +1452,9 @@ if (-not $fromSource) {
                 Run-Tool herdr @('plugin', 'link', $ovisPlugin) | Out-Null
                 $newInstall = $true
             }
-            if ($handoffState) { $handoffConfig = Run-Tool herdr @('plugin', 'config-dir', $pluginId) }
+            $pluginCfg = try { Run-Tool herdr @('plugin', 'config-dir', $pluginId) } catch { '' }
+            Ensure-SelfHostEnv $pluginCfg
+            if ($handoffState) { $handoffConfig = $pluginCfg }
             $exe = Join-Path $ovisHome 'bin\ovis-server.exe'
             $ovisCli = @($exe, 'plugin')
             $ovisCommand = 'ovis'
@@ -1479,7 +1511,7 @@ $move = $true
 if (-not (Find-Plugin)) {
     if (-not $Ref) { $Ref = Get-LatestRef }
     $refId = try {
-        $manifest = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 "https://raw.githubusercontent.com/devswha/ovis/$Ref/herdr-plugin.toml").Content
+        $manifest = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 10 "https://raw.githubusercontent.com/ninehills/ovis/$Ref/herdr-plugin.toml").Content
         if ($manifest -match '(?m)^id\s*=\s*"([^"]+)"') { $Matches[1] }
     } catch { $null }
     # raw.githubusercontent.com can be blocked where github.com is not: a release tag's version tells it too
@@ -1560,7 +1592,7 @@ if (-not $plugin) {
     # checkout without its packages; a release tag takes its binary, or its sources without one
     $givenSource = $env:OVIS_FROM_SOURCE
     if ($Ref -cnotmatch '^v\d+\.\d+\.\d+$') { $env:OVIS_FROM_SOURCE = '1' }
-    try { Run-Tool herdr @('plugin', 'install', 'devswha/ovis', '--ref', $Ref, '--yes') }
+    try { Run-Tool herdr @('plugin', 'install', 'ninehills/ovis', '--ref', $Ref, '--yes') }
     catch { Restore-ReplacedCompiled; throw }
     finally { $env:OVIS_FROM_SOURCE = $givenSource }
     $newInstall = $true
@@ -1637,7 +1669,7 @@ if (-not $plugin) {
             $objects = if ($commitId) { @(& git -C $plugin.plugin_root rev-parse "--disambiguate=$($Ref.ToLowerInvariant())") } else { @() }
             if ($installedCommit -notin $objects) {
                 # an annotated tag lists its tag object under its name and its commit under <name>^{}
-                $listed = & git ls-remote 'https://github.com/devswha/ovis.git' -- $Ref "$Ref^{}"
+                $listed = & git ls-remote 'https://github.com/ninehills/ovis.git' -- $Ref "$Ref^{}"
                 if ($LASTEXITCODE -ne 0) { throw "Could not ask GitHub which commit $Ref is, so $unchanged. Check your connection and run this again." }
                 $refs = @{}
                 foreach ($line in $listed) { $commit, $name = "$line" -split "`t"; $refs[$name] = $commit }
@@ -1645,7 +1677,7 @@ if (-not $plugin) {
                 $tips = @(@($refs["refs/heads/$Ref"], $tag) | Where-Object { $_ })
                 if ($installedCommit -notin $tips) {
                     $at = if ($tips) { "and $Ref is at $($tips[0].Substring(0, 12))" } elseif ($commitId) { "not $Ref" } else { "and GitHub has no branch or tag $Ref" }
-                    throw "The installed plugin is at commit $($installedCommit.Substring(0, 12)), $at. This installer does not move an installed plugin to another branch or commit, or to where its branch has moved since, so $unchanged. To install $Ref, stop Ovis (herdr plugin action invoke $pluginId.stop-windows), run `$env:OVIS_FROM_SOURCE = '1'; herdr plugin install devswha/ovis --ref $Ref --yes (INSTALL.md, Update: it replaces the checkout), then run this again."
+                    throw "The installed plugin is at commit $($installedCommit.Substring(0, 12)), $at. This installer does not move an installed plugin to another branch or commit, or to where its branch has moved since, so $unchanged. To install $Ref, stop Ovis (herdr plugin action invoke $pluginId.stop-windows), run `$env:OVIS_FROM_SOURCE = '1'; herdr plugin install ninehills/ovis --ref $Ref --yes (INSTALL.md, Update: it replaces the checkout), then run this again."
                 }
             }
             $kept = Join-Path $plugin.plugin_root '.ovis\server\bin'
@@ -1782,7 +1814,9 @@ if ($legacy) {
 }
 
 $script = Join-Path $plugin.plugin_root 'scripts\plugin.ts'
-if ($handoffState) { $handoffConfig = Run-Tool herdr @('plugin', 'config-dir', $pluginId) }
+$pluginCfg = try { Run-Tool herdr @('plugin', 'config-dir', $pluginId) } catch { '' }
+Ensure-SelfHostEnv $pluginCfg
+if ($handoffState) { $handoffConfig = $pluginCfg }
 $ovisCli = @('bun', $script)
 $ovisCommand = "bun '$([Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($script))'"
 $addCommand = "$ovisCommand add"
@@ -2109,7 +2143,7 @@ function Read-Answer {
 # add refuses that itself since `ovis join`'s release; `ovis status --json` is asked once more where it answers, and a
 # release without it, answering plain lines, is taken at the add's word).
 $addResult = 'none'
-$tokenLine = "Ovis: on a PC other people sign in to, set OVIS_TOKEN first, where Ovis reads it at every start: without it any local user counts as this PC (https://github.com/devswha/ovis/blob/main/docs/relay.md#a-pc-with-no-screen); $tokenWhere"
+$tokenLine = "Ovis: on a PC other people sign in to, set OVIS_TOKEN first, where Ovis reads it at every start: without it any local user counts as this PC (https://github.com/ninehills/ovis/blob/main/docs/relay.md#a-pc-with-no-screen); $tokenWhere"
 if ($wantAdd) {
     if (-not $ovisRunning) { $addResult = 'waits' }
     elseif ($addAccount) {
@@ -2207,15 +2241,15 @@ if ($givenDirs) { $env:HERDR_PLUGIN_CONFIG_DIR, $env:HERDR_PLUGIN_STATE_DIR = $g
 # GitHub says the account has not (404), only at a terminal, and stars only on "y".
 if ($newInstall) {
     try {
-        $starred = Invoke-GhApi 'user/starred/devswha/ovis'
+        $starred = Invoke-GhApi 'user/starred/ninehills/ovis'
         if (-not $starred -or $starred.status -ne '204') {
             Write-Host ''
-            Write-Host 'Ovis: if it helps you, a GitHub star helps other herdr users find it: https://github.com/devswha/ovis'
+            Write-Host 'Ovis: if it helps you, a GitHub star helps other herdr users find it: https://github.com/ninehills/ovis'
             if ($starred -and $starred.status -eq '404' -and (Test-Terminal)) {
                 Write-Host -NoNewline 'Ovis: star it now with the GitHub account gh is signed in to? [y/N] '
                 $answer = Read-Answer
                 if ("$answer".Trim() -match '^(y|yes)$') {
-                    $given = Invoke-GhApi '--method PUT user/starred/devswha/ovis'
+                    $given = Invoke-GhApi '--method PUT user/starred/ninehills/ovis'
                     if ($given -and $given.code -eq 0) { Write-Host 'Ovis: starred. Thank you!' }
                     else { Write-Host 'Ovis: gh could not star it; the page above can' }
                 }

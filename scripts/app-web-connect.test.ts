@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 afterAll(async () => { await browser?.close(); });
 
-const SCOPE = "https://app.ovis.sh/s/0123456789abcdef0123456789abcdef/";
+const SCOPE = "https://ovis.ninehills.tech/s/0123456789abcdef0123456789abcdef/";
 const SSH_PC = { origin: "http://127.0.0.1:47320", label: "me@studio", user: "me", host: "studio.lan", port: 22, auth: "phone-key", keyType: "", hostKeyAlgorithm: "ssh-ed25519", fingerprint: "SHA256:abc" };
 
 interface Options {
@@ -70,7 +70,8 @@ async function chooser(saved: string[], options: Options = {}) {
     if (!(await file.exists())) return route.fulfill({ status: 404 });
     let text = await file.text();
     if (url.pathname === "/shell.js") {
-      if (!account) text = text.replace("ACCOUNT_SIGN_IN = true", "ACCOUNT_SIGN_IN = false");
+      text = text.replace(/ACCOUNT_SIGN_IN = (true|false)/, `ACCOUNT_SIGN_IN = ${account}`);
+      if (account) text = text.replace('ACCOUNT_SERVICE = ""', 'ACCOUNT_SERVICE = "https://account.ovis.sh"');
       if (home !== "hosted") text = text.replace('APP_HOME = "hosted"', `APP_HOME = "${home}"`);
     }
     return route.fulfill({ contentType: file.type, body: text });

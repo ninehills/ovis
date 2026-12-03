@@ -160,7 +160,7 @@ export function AboutPage({ updates, herdrVersion, herdrRuntime, herdrRuntimeFac
       <SettingsGroup title={t("About")} className="settings-about" section="about">
         <div className="settings-row">
           <div className="settings-row-text">
-            <span className="settings-label-line"><Globe className="settings-row-icon" aria-hidden="true" /><ExternalLink kind="link" className="settings-link" href="https://ovis.sh/">ovis.sh</ExternalLink></span>
+            <span className="settings-label-line"><Globe className="settings-row-icon" aria-hidden="true" /><ExternalLink kind="link" className="settings-link" href="https://ovis.ninehills.tech/home/">ovis.ninehills.tech</ExternalLink></span>
           </div>
           <ExternalLink kind="link" className="btn" href="https://github.com/devswha/ovis"><Star aria-hidden="true" />{t("Star on GitHub")}</ExternalLink>
         </div>
@@ -168,7 +168,7 @@ export function AboutPage({ updates, herdrVersion, herdrRuntime, herdrRuntimeFac
           <div className="settings-row-text">
             <span className="settings-label-line"><MessagesSquare className="settings-row-icon" aria-hidden="true" />{t("Questions and chat")}</span>
           </div>
-          <ExternalLink kind="link" className="btn" href="https://ovis.sh/discord">{t("Join Discord")}</ExternalLink>
+          <ExternalLink kind="link" className="btn" href="https://discord.gg/MkK2aSe9Ct">{t("Join Discord")}</ExternalLink>
         </div>
       </SettingsGroup>
     </SettingsBare.Provider>

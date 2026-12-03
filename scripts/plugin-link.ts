@@ -810,7 +810,7 @@ export async function askLine(options: AnswerInput, prompt: string): Promise<str
 const PROVIDER_NAMES: Readonly<Record<AccountProvider, string>> = { github: "GitHub", google: "Google", apple: "Apple" };
 
 function appHost(options: LinkOptions, url: string): string {
-  if (options.preview !== true) return "app.ovis.sh";
+  if (options.preview !== true) return "ovis.ninehills.tech";
   try { return new URL(url.includes("://") ? url : `https://${url}`).host; } catch { return url; }
 }
 
@@ -2217,7 +2217,7 @@ async function linkToAccount(options: LinkOptions, api: Api, forced: DeviceProvi
       `${STEP_INDENT}Signed in. This PC is listed in your account as ${name}.`,
       "",
       "2/2  Approve the device that adds this PC",
-      `On a device already signed in to this account (the Ovis app or ${appHost(options, options.app ?? "https://app.ovis.sh")}), choose Add on ${name}.`,
+      `On a device already signed in to this account (the Ovis app or ${appHost(options, options.app ?? "https://ovis.ninehills.tech")}), choose Add on ${name}.`,
       "If it shows Join there instead, choose Join, then Ask to join or Type the number.",
       "Its request shows here to approve. Press Ctrl+C to stop.",
       "",

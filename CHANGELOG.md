@@ -7,6 +7,11 @@ between releases do not reach them. Remote-PC runtime bundles are versioned sepa
 
 ## [Unreleased]
 
+## [0.5.15] - 2026-12-03
+
+### Changed
+- Self-hosted release (`ovis.ninehills.tech`, `ninehills/ovis`) with bundled web shell, self-hosted defaults, signed server binaries, remote PC runtime bundle (`remote-v59`), and signed Android release APK.
+
 ## [0.5.14] - 2026-12-02
 
 ### Added

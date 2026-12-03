@@ -131,8 +131,8 @@ const KILL_WAIT_MS = 3_000;
 const SERVE_TIMEOUT_MS = 180_000;
 /** how to come back to `phone` once Tailscale is set up: an action's output goes to herdr's log, not a terminal */
 const PHONE_AGAIN = platform() === "win32"
-  ? "irm https://ovis.sh/install.ps1 | iex"
-  : "curl -fsSL https://ovis.sh/install.sh | sh";
+  ? "irm https://ovis.ninehills.tech/install.ps1 | iex"
+  : "curl -fsSL https://ovis.ninehills.tech/install.sh | sh";
 
 /**
  * herdr keeps a plugin's config dir by its id (`plugins/config/<id>`), so the settings and token

@@ -1,4 +1,26 @@
 {
+  "0.5.15": {
+    "en": {
+      "improved": [
+        "Self-hosted release targeting ovis.ninehills.tech and ninehills/ovis with zero external service traffic."
+      ]
+    },
+    "ko": {
+      "improved": [
+        "외부 서비스 통신 없이 ovis.ninehills.tech 및 ninehills/ovis를 대상으로 하는 자체 호스팅 릴리스."
+      ]
+    },
+    "ja": {
+      "improved": [
+        "外部サービスへの通信なしで ovis.ninehills.tech および ninehills/ovis を対象とするセルフホストリリース。"
+      ]
+    },
+    "zh": {
+      "improved": [
+        "面向 ovis.ninehills.tech 与 ninehills/ovis 的自托管发布，默认不向外部服务发送流量。"
+      ]
+    }
+  },
   "0.5.14": {
     "en": {
       "new": [

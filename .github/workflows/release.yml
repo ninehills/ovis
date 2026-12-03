@@ -118,7 +118,7 @@ jobs:
   # key put into the secret by mistake fails the release too. In a fork the job is skipped, and so is publish.
   server-binary-sign:
     needs: server-binary
-    if: github.repository == 'devswha/ovis' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ninehills/ovis' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: release-signing
     timeout-minutes: 5
@@ -241,7 +241,7 @@ jobs:
   # secrets are unset (docs/development.md#releasing); shell-attach then attaches the tarball and its SHA-256.
   shell-build:
     needs: publish
-    if: github.repository == 'devswha/ovis' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ninehills/ovis' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -271,6 +271,9 @@ jobs:
           test "$(git rev-parse HEAD)" = "$RELEASE_SHA" || { echo "::error::The checkout is not the commit this release published." >&2; exit 1; }
       - run: bun install --frozen-lockfile
       - name: Build the shell
+        env:
+          OVIS_RELAY_URL: wss://ovis.ninehills.tech
+          OVIS_ACCOUNT_SERVICE_URL: off
         run: bun run build:shell
       - name: Require the built shell
         run: |
@@ -294,7 +297,7 @@ jobs:
   # No checkout and no local action: nothing from the build's dependencies runs next to the token.
   shell-deploy:
     needs: shell-build
-    if: github.repository == 'devswha/ovis' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ninehills/ovis' && github.ref == 'refs/heads/main'
     # GitHub-hosted only: the Cloudflare token never reaches the shared self-hosted runners
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -422,6 +425,99 @@ jobs:
           cd "$RUNNER_TEMP/shell"
           echo "$EXPECTED_SHA256  dist-shell.tar.gz" | sha256sum --check --strict
           gh release upload "$RELEASE_TAG" dist-shell.tar.gz dist-shell.tar.gz.sha256 --clobber
+  android-build:
+    needs: [publish, shell-build]
+    if: github.repository == 'ninehills/ovis' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci
+        with:
+          node: 'true'
+          cache: none
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-shell
+          path: ${{ runner.temp }}/shell
+      - run: bun install --frozen-lockfile
+      - name: Install app dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+      - name: Build the pages and carried shell
+        working-directory: app
+        env:
+          OVIS_APP_URL: https://ovis.ninehills.tech
+          OVIS_APP_ACCOUNT: '0'
+          OVIS_APP_SHELL: bundled
+          OVIS_APP_SHELL_ARCHIVE: ${{ runner.temp }}/shell/dist-shell.tar.gz
+          OVIS_APP_SHELL_SHA256: ${{ needs.shell-build.outputs.sha256 }}
+          OVIS_APP_SHELL_TAG: v${{ inputs.version }}
+        run: |
+          bun run build:web
+          bunx cap sync android
+      - name: Build and sign the release APK
+        working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 secret is required to sign the release APK." >&2
+            exit 1
+          fi
+          ks_dir="$RUNNER_TEMP/android-signing"
+          mkdir -p "$ks_dir"
+          chmod 700 "$ks_dir"
+          trap 'rm -rf "$ks_dir"' EXIT
+          (umask 077 && printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ks_dir/release.jks")
+          (umask 077 && printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$ks_dir/release.jks" "$ANDROID_KEYSTORE_PASSWORD" "$ANDROID_KEY_ALIAS" "$ANDROID_KEY_PASSWORD" \
+            > "$ks_dir/upload.properties")
+          export OVIS_UPLOAD_PROPERTIES="$ks_dir/upload.properties"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon :app:assembleRelease
+      - name: Stage Ovis-android.apk
+        run: |
+          apk="app/android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk" || { echo "::error::$apk was not built." >&2; exit 1; }
+          mkdir -p "$RUNNER_TEMP/android"
+          cp "$apk" "$RUNNER_TEMP/android/Ovis-android.apk"
+          cd "$RUNNER_TEMP/android"
+          sha256sum Ovis-android.apk > Ovis-android.apk.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ovis-android
+          path: ${{ runner.temp }}/android/Ovis-android.apk*
+          if-no-files-found: error
+  android-attach:
+    needs: android-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ovis-android
+          path: ${{ runner.temp }}/android
+      - name: Attach Ovis-android.apk to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: v${{ inputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/android"
+          sha256sum --check Ovis-android.apk.sha256
+          gh release upload "$RELEASE_TAG" Ovis-android.apk Ovis-android.apk.sha256 --clobber
   # after desktop: either app job may make the release latest, and releases/latest/download must then
   # hold the desktop installers and feeds too; a failed desktop job holds them back until it is rerun
   windows-app:

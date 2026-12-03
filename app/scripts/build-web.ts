@@ -39,18 +39,18 @@ writeFileSync(errorPage, errorHtml
 
 if (appUrl) {
   const shellJs = join(www, "shell.js");
-  const constant = 'export const APP_ORIGIN = "https://app.ovis.sh";';
   const script = readFileSync(shellJs, "utf8");
-  if (!script.includes(constant)) throw new Error("shell.js no longer declares APP_ORIGIN the way build-web.ts replaces it");
-  writeFileSync(shellJs, script.replace(constant, `export const APP_ORIGIN = ${JSON.stringify(appUrl)};`));
+  const match = /^export const APP_ORIGIN = "[^"]*";$/m.exec(script);
+  if (!match) throw new Error("shell.js no longer declares APP_ORIGIN the way build-web.ts replaces it");
+  writeFileSync(shellJs, script.replace(match[0], `export const APP_ORIGIN = ${JSON.stringify(appUrl)};`));
 }
 const home = appHome(process.env["OVIS_APP_HOME"], process.env["OVIS_APP_ACCOUNT"] !== "0");
 if (home !== "hosted") {
   const shellJs = join(www, "shell.js");
-  const constant = 'export const APP_HOME = "hosted";';
   const script = readFileSync(shellJs, "utf8");
-  if (!script.includes(constant)) throw new Error("shell.js no longer declares APP_HOME the way build-web.ts replaces it");
-  writeFileSync(shellJs, script.replace(constant, `export const APP_HOME = ${JSON.stringify(home)};`));
+  const match = /^export const APP_HOME = "[^"]*";$/m.exec(script);
+  if (!match) throw new Error("shell.js no longer declares APP_HOME the way build-web.ts replaces it");
+  writeFileSync(shellJs, script.replace(match[0], `export const APP_HOME = ${JSON.stringify(home)};`));
 }
 const shell = appShell(process.env["OVIS_APP_SHELL"], appUrl);
 writeNativeOrigin(app, appUrl, home, shell);
@@ -73,10 +73,10 @@ if (shell === "bundled") {
 
 if (process.env["OVIS_APP_ACCOUNT"] === "0") {
   const shellJs = join(www, "shell.js");
-  const constant = "export const ACCOUNT_SIGN_IN = true;";
   const script = readFileSync(shellJs, "utf8");
-  if (!script.includes(constant)) throw new Error("shell.js no longer declares ACCOUNT_SIGN_IN the way build-web.ts replaces it");
-  writeFileSync(shellJs, script.replace(constant, "export const ACCOUNT_SIGN_IN = false;"));
+  const match = /^export const ACCOUNT_SIGN_IN = (?:true|false);$/m.exec(script);
+  if (!match) throw new Error("shell.js no longer declares ACCOUNT_SIGN_IN the way build-web.ts replaces it");
+  writeFileSync(shellJs, script.replace(match[0], "export const ACCOUNT_SIGN_IN = false;"));
 }
 
 const demo = join(www, "demo");

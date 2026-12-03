@@ -13,7 +13,7 @@ import { SHELL_META, shellHeaders, shellPolicies } from "./shell-build.ts";
 import { encodeOffer } from "../shared/relay-offer.ts";
 
 const SERVER_ID = "0123456789abcdef0123456789abcdef";
-const offer = { v: 1 as const, server_id: SERVER_ID, server_public_key: exportPublicKey(generateKeyPair().publicKey), relay: "wss://relay.ovis.sh", code: "123456", name: "Studio PC" };
+const offer = { v: 1 as const, server_id: SERVER_ID, server_public_key: exportPublicKey(generateKeyPair().publicKey), relay: "wss://ovis.ninehills.tech", code: "123456", name: "Studio PC" };
 const link = (text: string, appOrigin?: string) => relayLink(parseAddress(text), appOrigin);
 
 describe("the sign-in buttons", () => {
@@ -175,8 +175,8 @@ describe("the SSH tab's one field", () => {
 });
 
 describe("each connect tab's saved PCs", () => {
-  const relayPc = `https://app.ovis.sh/s/${SERVER_ID}/`;
-  const saved = ["http://100.101.12.7:7317", "https://nas.tail1e211e.ts.net", "http://192.168.0.10:7317", relayPc, "https://app.ovis.sh", "http://127.0.0.1:41234", "not an address"];
+  const relayPc = `https://ovis.ninehills.tech/s/${SERVER_ID}/`;
+  const saved = ["http://100.101.12.7:7317", "https://nas.tail1e211e.ts.net", "http://192.168.0.10:7317", relayPc, "https://ovis.ninehills.tech", "http://127.0.0.1:41234", "not an address"];
   const names = { "http://100.101.12.7:7317": "home-server", "http://192.168.0.10:7317": "desk", [relayPc]: "Studio PC" };
   const ssh = { "http://127.0.0.1:41234": { label: "pi@nas" } };
 
@@ -212,15 +212,15 @@ describe("each connect tab's saved PCs", () => {
   it("lists each PC in one list at most, and every saved one but the app's own front page in some list", () => {
     const listed = ["relay", "tailscale", "ssh"].flatMap((tab) => tabPcs(saved, tab, names, ssh).map((pc: { origin: string }) => pc.origin));
     expect(new Set(listed).size).toBe(listed.length);
-    expect(new Set(listed)).toEqual(new Set(saved.filter((origin) => origin !== "https://app.ovis.sh")));
+    expect(new Set(listed)).toEqual(new Set(saved.filter((origin) => origin !== "https://ovis.ninehills.tech")));
   });
 });
 
 describe("relay pairing links", () => {
   it("opens an offer on the app's origin at its scope, the fragment kept, labelled from the offer", () => {
     const url = encodeOffer(offer, APP_ORIGIN);
-    expect(APP_ORIGIN).toBe("https://app.ovis.sh");
-    expect(link(url)).toEqual({ url, scope: `https://app.ovis.sh/s/${SERVER_ID}/`, name: "Studio PC" });
+    expect(APP_ORIGIN).toBe("https://ovis.ninehills.tech");
+    expect(link(url)).toEqual({ url, scope: `https://ovis.ninehills.tech/s/${SERVER_ID}/`, name: "Studio PC" });
   });
 
   it("takes the configured app origin, and an offer without a name or a scope without its slash", () => {
@@ -234,12 +234,12 @@ describe("relay pairing links", () => {
   });
 
   it("reopens a saved relay PC by its scope", () => {
-    const scope = `https://app.ovis.sh/s/${SERVER_ID}/`;
+    const scope = `https://ovis.ninehills.tech/s/${SERVER_ID}/`;
     expect(link(scope)).toEqual({ url: scope, scope, name: undefined });
   });
 
   it("opens a PC's page that asks for a provider's sign-in first, with that fragment kept, and no other fragment", () => {
-    const scope = `https://app.ovis.sh/s/${SERVER_ID}/`;
+    const scope = `https://ovis.ninehills.tech/s/${SERVER_ID}/`;
     expect(link(`${scope}#sign-in=github`)).toEqual({ url: `${scope}#sign-in=github`, scope, name: undefined });
     for (const text of [`${scope}#sign-in=`, `${scope}#sign-in=github&pane=w1`, `${scope}#sign-in=GitHub`]) {
       expect([text, link(text)]).toEqual([text, { error: "not-a-pc" }]);
@@ -251,9 +251,9 @@ describe("relay pairing links", () => {
     for (const text of [
       `https://evil.example/s/${SERVER_ID}/#${fragment}`,
       `https://evil.example/#${fragment}`,
-      `http://app.ovis.sh/s/${SERVER_ID}/#${fragment}`,
-      `https://app.ovis.sh.evil.example/s/${SERVER_ID}/#${fragment}`,
-      `https://app.ovis.sh:8443/s/${SERVER_ID}/#${fragment}`,
+      `http://ovis.ninehills.tech/s/${SERVER_ID}/#${fragment}`,
+      `https://ovis.ninehills.tech.evil.example/s/${SERVER_ID}/#${fragment}`,
+      `https://ovis.ninehills.tech:8443/s/${SERVER_ID}/#${fragment}`,
       `https://evil.example/#offer=`,
     ]) expect([text, link(text)]).toEqual([text, { error: "foreign-offer" }]);
   });
@@ -272,15 +272,15 @@ describe("relay pairing links", () => {
     const other = "fedcba9876543210fedcba9876543210";
     const json = (value: unknown) => btoa(JSON.stringify(value)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     for (const text of [
-      `https://app.ovis.sh/s/${other}/#${fragment}`,
-      `https://app.ovis.sh/s/${SERVER_ID}/#offer=`,
-      `https://app.ovis.sh/s/${SERVER_ID}/#offer=not*base64`,
-      `https://app.ovis.sh/s/${SERVER_ID}/#offer=${json([1])}`,
-      `https://app.ovis.sh/s/${SERVER_ID}/#offer=${json({ ...offer, v: 2 })}`,
-      `https://app.ovis.sh/s/${SERVER_ID}/#offer=${json({ ...offer, name: "x".repeat(65) })}`,
-      `https://app.ovis.sh/s/${SERVER_ID}/#offer=${"A".repeat(2049)}`,
+      `https://ovis.ninehills.tech/s/${other}/#${fragment}`,
+      `https://ovis.ninehills.tech/s/${SERVER_ID}/#offer=`,
+      `https://ovis.ninehills.tech/s/${SERVER_ID}/#offer=not*base64`,
+      `https://ovis.ninehills.tech/s/${SERVER_ID}/#offer=${json([1])}`,
+      `https://ovis.ninehills.tech/s/${SERVER_ID}/#offer=${json({ ...offer, v: 2 })}`,
+      `https://ovis.ninehills.tech/s/${SERVER_ID}/#offer=${json({ ...offer, name: "x".repeat(65) })}`,
+      `https://ovis.ninehills.tech/s/${SERVER_ID}/#offer=${"A".repeat(2049)}`,
     ]) expect([text, link(text)]).toEqual([text, { error: "bad-offer" }]);
-    for (const text of ["https://app.ovis.sh/", `https://app.ovis.sh/s/${SERVER_ID.toUpperCase()}/`, `https://app.ovis.sh/s/${SERVER_ID}/sw.js`, `https://app.ovis.sh/s/${SERVER_ID}/#pair`]) {
+    for (const text of ["https://ovis.ninehills.tech/", `https://ovis.ninehills.tech/s/${SERVER_ID.toUpperCase()}/`, `https://ovis.ninehills.tech/s/${SERVER_ID}/sw.js`, `https://ovis.ninehills.tech/s/${SERVER_ID}/#pair`]) {
       expect([text, link(text)]).toEqual([text, { error: "not-a-pc" }]);
     }
   });
@@ -807,10 +807,10 @@ chmod +x "$last"
   });
 
   it("is what the native builds read, each with the pages' own default", () => {
-    expect(APP_ORIGIN).toBe("https://app.ovis.sh");
+    expect(APP_ORIGIN).toBe("https://ovis.ninehills.tech");
     const gradle = readFileSync(join(app, "android/app/build.gradle"), "utf8");
     expect(gradle).toContain('file("hosted-origin.properties")');
-    expect(gradle).toContain('getProperty("appOrigin", "https://app.ovis.sh")');
+    expect(gradle).toContain('getProperty("appOrigin", "https://ovis.ninehills.tech")');
     const xcconfig = readFileSync(join(app, "ios/hosted-origin.xcconfig"), "utf8");
     expect(xcconfig).toContain("OVIS_APP_ORIGIN = https:/$()/app.ovis.sh\n");
     expect(xcconfig).toContain("\n#include? \"hosted-origin.generated.xcconfig\"");

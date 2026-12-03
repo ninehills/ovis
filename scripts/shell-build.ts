@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { relayEndpoint } from "../shared/relay-offer.ts";
 import { RENDER_HOST_HTML, RENDER_PATH } from "../shared/render-host.ts";
-import { GLOBAL_RELAY, REGIONAL_APPS, REGIONAL_RELAYS } from "../shared/relay-regions.ts";
+import { REGIONAL_APPS } from "../shared/relay-regions.ts";
 import { accountServiceOrigin, DEFAULT_ACCOUNT_SERVICE, IMMUTABLE_CACHE, pagePolicy, REVALIDATE, SHELL_POLICY_FILES, shellContentSecurityPolicy } from "../shared/web-policy.ts";
 
 export const SHELL_MODE = "shell";
@@ -51,7 +51,7 @@ export function relayMetas(env: Record<string, string | undefined>): string[] {
   try { origin = relayEndpoint(named, "wss:"); } catch (error) {
     throw new Error(`OVIS_RELAY_URL must be a wss origin such as wss://relay.example.com, not ${JSON.stringify(named)}`, { cause: error });
   }
-  return origin === GLOBAL_RELAY || REGIONAL_RELAYS.includes(origin) ? [] : [`<meta name="ovis-relay" content="${origin}" />`];
+  return [`<meta name="ovis-relay" content="${origin}" />`];
 }
 
 /**
@@ -87,8 +87,7 @@ export const APP_ID = "sh.ovis.app";
  * release build installed by hand.
  */
 export const ANDROID_APP_FINGERPRINTS = [
-  "7A:F3:97:1A:B8:7A:22:3B:A4:6D:58:13:89:ED:7A:EB:A9:31:3F:97:E5:A1:03:87:63:74:BE:CB:54:1C:1D:63",
-  "BD:49:0B:C8:3D:3F:22:C8:55:9E:57:60:C4:7D:71:63:7D:34:22:92:95:82:C9:B4:05:E3:E6:79:AD:8E:29:C6",
+  "F7:88:7F:BD:E2:10:07:C9:8D:19:BC:D6:71:33:08:CB:E6:01:CD:55:FC:E7:8D:C0:3C:3B:3D:68:D8:57:F7:50",
 ];
 
 const APPLE_TEAM_ID = "5987KT43TJ";
@@ -143,8 +142,9 @@ export function shellRedirects(): string {
  * Android app that carries the shell, which both read them back from the `_headers` of the copy they serve):
  * `page` on every path, `render` alone on a PC's render host.
  */
-export function shellPolicies(): { page: string; render: string } {
-  return { page: shellContentSecurityPolicy(Object.values(REGIONAL_APPS)), render: pagePolicy(null) };
+export function shellPolicies(env: Record<string, string | undefined> = process.env): { page: string; render: string } {
+  const account = accountServiceOrigin(env["OVIS_ACCOUNT_SERVICE_URL"] ?? DEFAULT_ACCOUNT_SERVICE);
+  return { page: shellContentSecurityPolicy(Object.values(REGIONAL_APPS), account), render: pagePolicy(null) };
 }
 
 /**

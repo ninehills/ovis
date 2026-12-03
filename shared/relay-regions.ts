@@ -1,15 +1,15 @@
-export const GLOBAL_RELAY = "wss://relay.ovis.sh";
+export const GLOBAL_RELAY = "wss://ovis.ninehills.tech";
 
-export const SEOUL_RELAY = "wss://relay-ap.ovis.sh";
+export const SEOUL_RELAY = "";
 
-export const REGIONAL_RELAYS: readonly string[] = [SEOUL_RELAY];
+export const REGIONAL_RELAYS: readonly string[] = [];
 
 export function relayFallback(relay: string, regional: readonly string[] = REGIONAL_RELAYS): string | null {
   return regional.includes(relay) ? GLOBAL_RELAY : null;
 }
 
-export const GLOBAL_APP = "https://app.ovis.sh";
-export const REGIONAL_APPS: Readonly<Record<string, string>> = { "wss://relay-ap.ovis.sh": "https://app-ap.ovis.sh" };
+export const GLOBAL_APP = "https://ovis.ninehills.tech";
+export const REGIONAL_APPS: Readonly<Record<string, string>> = {};
 
 /**
  * Only a link with a pairing

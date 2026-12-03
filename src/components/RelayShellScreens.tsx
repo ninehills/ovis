@@ -139,7 +139,7 @@ export function KeyIds({ mismatch, named }: { readonly mismatch: KeyMismatch; re
   );
 }
 
-export const INSTALLER_COMMAND = "curl -fsSL https://ovis.sh/install.sh | sh";
+export const INSTALLER_COMMAND = "curl -fsSL https://ovis.ninehills.tech/install.sh | sh";
 export const PLUGIN_COMMANDS = "herdr plugin install devswha/ovis\nherdr plugin action invoke devswha.ovis.stop\nherdr plugin action invoke devswha.ovis.start";
 
 function CopyableCommand({ command }: { readonly command: string }) {
@@ -171,7 +171,7 @@ export interface RelayShellCardContentProps {
 function AgreementLine() {
   const t = useT();
   const { resolvedLanguage } = useSettings();
-  const privacy = resolvedLanguage === "ko" ? "https://ovis.sh/ko/privacy/" : "https://ovis.sh/privacy/";
+  const privacy = resolvedLanguage === "ko" ? "https://ovis.ninehills.tech/ko/privacy/" : "https://ovis.ninehills.tech/privacy/";
   const [before = "", after = ""] = t("By continuing, you agree to the {privacy}.").split("{privacy}");
   return <p className="relay-shell-agreement">{before}<ExternalLink kind="ovis" href={privacy}>{t("Privacy Policy")}</ExternalLink>{after}</p>;
 }

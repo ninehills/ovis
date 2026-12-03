@@ -1,7 +1,7 @@
 #!/bin/sh
 # Ovis in one line, from a PC that may have none of it yet:
 #
-#   curl -fsSL https://ovis.sh/install.sh | sh
+#   curl -fsSL https://ovis.ninehills.tech/install.sh | sh
 #
 # 1. Installs what is missing, for this user only and without sudo: herdr (its own installer, into
 #    ~/.local/bin), and the release's compiled server into ~/.local/share/ovis: ovis-server for this
@@ -34,13 +34,13 @@
 # (scripts/plugin.ts): `ovis login` (also `ovis add`) adds this PC to your Ovis account from its terminal,
 # `ovis pair` shows a pairing code, `ovis status` says whether the app runs, `ovis --help` lists the rest. To end the install with `ovis add`:
 #
-#   curl -fsSL https://ovis.sh/install.sh | sh -s -- --add
+#   curl -fsSL https://ovis.ninehills.tech/install.sh | sh -s -- --add
 #
 # That step needs a terminal to sign in and answer at; without one the installer says what to run. With
 # the account named, it needs none, so a script or a coding agent can run it, and the installer then exits
 # non-zero when the PC was not added:
 #
-#   curl -fsSL https://ovis.sh/install.sh | sh -s -- --add --account <id>
+#   curl -fsSL https://ovis.ninehills.tech/install.sh | sh -s -- --add --account <id>
 #
 # Or, with an invite line you already have (one line, ovis-join:1:…; the Ovis apps no longer make invites), the PC
 # joins the account with no sign-in here: the installer ends with `ovis join`, which takes the line in its environment,
@@ -50,7 +50,7 @@
 # yours; --account <id> answers that where nobody can type (without it there, nothing is installed), and the installer
 # then exits non-zero unless the PC joined:
 #
-#   curl -fsSL https://ovis.sh/install.sh | sh -s -- --join-file ./ovis-invite.txt --account <id>
+#   curl -fsSL https://ovis.ninehills.tech/install.sh | sh -s -- --join-file ./ovis-invite.txt --account <id>
 #
 # On a PC with herdr-core (hc, the core the Herdr app runs on) and no herdr, steps 1 and 2 are instead:
 # the compiled server alone (from source: Bun, and Ovis in its own checkout, ~/.local/share/ovis/app),
@@ -71,7 +71,7 @@
 #     lingering, so it starts again only when you open it
 set -eu
 
-REPO="devswha/ovis"
+REPO="ninehills/ovis"
 PLUGIN="devswha.ovis"
 LEGACY_PLUGIN="devswha.herdr-web-ui"
 BIN_DIR="$HOME/.local/bin"
@@ -98,11 +98,11 @@ JOIN_MAX=1024
 NODE_VERSION="v22.23.2"
 # the second line of the `ovis` launcher this installer writes: a file of that name without it is not ours
 LAUNCHER_MARK="# ovis launcher, written by install.sh"
-USAGE="usage: curl -fsSL https://ovis.sh/install.sh | sh -s -- [--add | --join-file <path>] [--account <id>] [--no-service] [--help]"
+USAGE="usage: curl -fsSL https://ovis.ninehills.tech/install.sh | sh -s -- [--add | --join-file <path>] [--account <id>] [--no-service] [--help]"
 OVIS_HOME="$HOME/.local/share/ovis"
 # The public half of the key every release's ovis-server.json is signed with: scripts/server-manifest.ts
 # RELEASE_PUBLIC_KEY, which the release jobs check against too. Nothing else can stand in for it.
-RELEASE_PUBLIC_KEY="C8+dOD0gpFHoy008ZqHO89vXutaLqlt5uWyIh250OiY="
+RELEASE_PUBLIC_KEY="TuooyalniHZ61jz26XPdvpIRTWWOBMbdfQNP7HLZK7Y="
 # RFC 8032's Ed25519 test vector 2 (the message "r"): a signature checker is used only once it accepts this
 # and refuses the same signature over another message, so one that says yes to everything is never trusted
 VECTOR_KEY="PUAXw+hDiVqStwqnTRt+vJyYLM8uxJaMwM1V8Sr0Zgw="
@@ -395,7 +395,7 @@ EOF
 # where the installer puts herdr and Bun, for a shell whose PATH has neither
 PATH="$PATH:$HOME/.local/bin:$HOME/.bun/bin"
 export PATH
-command -v bun >/dev/null 2>&1 || { echo "ovis: needs Bun, which is not on the PATH. Run the installer again: curl -fsSL https://ovis.sh/install.sh | sh" >&2; exit 1; }
+command -v bun >/dev/null 2>&1 || { echo "ovis: needs Bun, which is not on the PATH. Run the installer again: curl -fsSL https://ovis.ninehills.tech/install.sh | sh" >&2; exit 1; }
 root=""
 app="$HOME/.local/share/ovis/app"
 if command -v herdr >/dev/null 2>&1; then
@@ -419,7 +419,7 @@ if [ -z "$root" ] && [ -f "$app/scripts/plugin.ts" ]; then
   fi
 fi
 if [ -z "$root" ] || [ ! -f "$root/scripts/plugin.ts" ]; then
-  echo "ovis: Ovis is not installed on this PC. Install it with: curl -fsSL https://ovis.sh/install.sh | sh" >&2
+  echo "ovis: Ovis is not installed on this PC. Install it with: curl -fsSL https://ovis.ninehills.tech/install.sh | sh" >&2
   exit 1
 fi
 code=$root
@@ -1399,6 +1399,21 @@ pick_runtime() {
   fi
 }
 
+ensure_self_host_env() {
+  [ -n "${1:-}" ] || return 0
+  mkdir -p "$1"
+  if [ -s "$1/env" ] && [ -n "$(tail -c 1 "$1/env")" ]; then echo >>"$1/env"; fi
+  for _sh_entry in \
+    "OVIS_RELAY_URL=wss://ovis.ninehills.tech" \
+    "OVIS_RELAY_APP_URL=https://ovis.ninehills.tech" \
+    "OVIS_ACCOUNT_SERVICE_URL=off" \
+    "OVIS_TELEMETRY=0"; do
+    _sh_key=${_sh_entry%%=*}
+    ! grep -qs "^[[:space:]]*${_sh_key}[[:space:]]*=" "$1/env" "$1/.env" || continue
+    (umask 077 && printf '%s\n' "$_sh_entry" >>"$1/env")
+  done
+}
+
 # The settings file of Ovis on herdr-core (core_dirs), which its service hands scripts/plugin.ts as
 # HERDR_PLUGIN_CONFIG_DIR, so a herdr plugin's settings found later are not read in its place; owner-only,
 # as the token in it needs.
@@ -1425,6 +1440,7 @@ core_settings() {
     ! grep -qs "^[[:space:]]*${settings_name}[[:space:]]*=" "$settings_dir/env" "$settings_dir/.env" || continue
     printf '%s=%s\n' "$settings_name" "$settings_value" >>"$settings_dir/env"
   done
+  ensure_self_host_env "$settings_dir"
 }
 
 # A value for a plist <string>, with &, < and > as XML entities.
@@ -1875,6 +1891,8 @@ install_plugin() {
 
   # the action only queues the start (its output goes to herdr's plugin log), and a herdr started here starts the app
   # itself once it is up (the plugin's startup hook): either way, wait for it here
+  plugin_cfg=$(herdr plugin config-dir "$PLUGIN" 2>/dev/null </dev/null || true)
+  [ -z "$plugin_cfg" ] || ensure_self_host_env "$plugin_cfg"
   ovis_wait=25
   if herdr_running; then
     unit_not_wanted
@@ -2038,6 +2056,8 @@ install_plugin_binary() {
       fail "herdr could not link the plugin in $OVIS_HOME/plugin; its output is above"
     fi
   fi
+  plugin_cfg=$(herdr plugin config-dir "$PLUGIN" 2>/dev/null </dev/null || true)
+  [ -z "$plugin_cfg" ] || ensure_self_host_env "$plugin_cfg"
   ovis_wait=25
   # the release's server outlives a stopped herdr: one from the binary before keeps serving unless stopped first
   [ "$binary_changed" = 0 ] || stop_plugin_server

@@ -10,7 +10,7 @@ apply plugin: 'com.android.application'
 def hostedOrigin = new Properties()
 def hostedOriginFile = file("hosted-origin.properties")
 if (hostedOriginFile.isFile()) hostedOriginFile.withInputStream { hostedOrigin.load(it) }
-def appOrigin = hostedOrigin.getProperty("appOrigin", "https://app.ovis.sh")
+def appOrigin = hostedOrigin.getProperty("appOrigin", "https://ovis.ninehills.tech")
 def homeHosted = hostedOrigin.getProperty("appHome", "hosted") != "bundled"
 def shellBundled = hostedOrigin.getProperty("appShell", "bundled") != "hosted"
 def shellAssets = file("../../bundled-shell")

@@ -15,7 +15,7 @@ import { createServer } from "node:http";
  */
 export function accountServiceOf(env: Record<string, string | undefined>): string | null {
   try {
-    const url = new URL(env["OVIS_ACCOUNT_SERVICE_URL"] ?? "https://account.ovis.sh");
+    const url = new URL(env["OVIS_ACCOUNT_SERVICE_URL"] ?? "off");
     return url.protocol === "https:" ? url.origin : null;
   } catch { return null; }
 }

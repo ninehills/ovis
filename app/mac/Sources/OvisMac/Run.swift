@@ -4,10 +4,10 @@ enum Ovis {
     static let pluginID = "devswha.ovis"
     static let legacyPluginID = "devswha.herdr-web-ui"
     static let agentLabel = "sh.ovis.herdr-server"
-    static let installScript = URL(string: "https://ovis.sh/install.sh")!
-    /// Where the installer may come from: ovis.sh redirects to its copy on herdrweb.dev.
-    static let installerHosts: Set<String> = ["ovis.sh", "herdrweb.dev"]
-    static let support = URL(string: "https://ovis.sh/support/")!
+    static let installScript = URL(string: "https://ovis.ninehills.tech/install.sh")!
+    /// Where the installer may come from.
+    static let installerHosts: Set<String> = ["ovis.ninehills.tech"]
+    static let support = URL(string: "https://ovis.ninehills.tech/support/")!
     static let tailscaleDownload = URL(string: "https://tailscale.com/download/mac")!
 
     static func isInstallerSource(_ url: URL) -> Bool {

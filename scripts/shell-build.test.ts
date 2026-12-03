@@ -91,8 +91,8 @@ describe("the shell's page", () => {
     expect(() => shellIndexHtml("<html><head></head></html>")).toThrow(/manifest/);
   });
 
-  it("names account.ovis.sh unless the build names another https service or none", () => {
-    expect(shellIndexHtml(indexHtml)).toContain('<meta name="ovis-account-service" content="https://account.ovis.sh" />');
+  it("omits ovis-account-service by default and names it only when OVIS_ACCOUNT_SERVICE_URL sets an https service", () => {
+    expect(shellIndexHtml(indexHtml)).not.toContain("ovis-account");
     for (const off of ["off", "", "http://account.example"]) expect(shellIndexHtml(indexHtml, { OVIS_ACCOUNT_SERVICE_URL: off })).not.toContain("ovis-account");
     const github = shellIndexHtml(indexHtml, { OVIS_ACCOUNT_SERVICE_URL: "https://account.example/v1/" });
     expect(github).toContain('<meta name="ovis-account-service" content="https://account.example" />');
@@ -107,8 +107,8 @@ describe("the shell's page", () => {
     for (const not of ["", "https://relay.example", "not a url", "wss://relay.example/path", `wss://${"a".repeat(250)}.example`]) expect(() => shellIndexHtml(indexHtml, { OVIS_RELAY_URL: not })).toThrow("OVIS_RELAY_URL must be a wss origin");
     // written as the PC reads it
     expect(shellIndexHtml(indexHtml, { OVIS_RELAY_URL: "wss://Relay.Example:443" })).toContain('<meta name="ovis-relay" content="wss://relay.example" />');
-    // a PC on one of Ovis's relays holds its codes on the global one, where a shell with no meta looks
-    for (const ovis of ["wss://relay.ovis.sh", "wss://relay-ap.ovis.sh"]) expect(shellIndexHtml(indexHtml, { OVIS_RELAY_URL: ovis })).not.toContain("ovis-relay");
+    // any valid wss origin supplied at build time is written into the meta tag
+    expect(shellIndexHtml(indexHtml, { OVIS_RELAY_URL: "wss://ovis.ninehills.tech" })).toContain('<meta name="ovis-relay" content="wss://ovis.ninehills.tech" />');
     expect(shellIndexHtml(indexHtml, { OVIS_RELAY_URL: "wss://relay.example/" })).toContain('<meta name="ovis-relay" content="wss://relay.example" />');
   });
 
@@ -143,7 +143,7 @@ describe("the shell's app links", () => {
 
   it("match the Android app's verified link", () => {
     const androidManifest = readFileSync(join(root, "app", "android", "app", "src", "main", "AndroidManifest.xml"), "utf8");
-    expect(androidManifest).toMatch(/<intent-filter android:autoVerify="true">[^]*?<data android:scheme="https" android:host="app\.ovis\.sh" android:pathPrefix="\/s\/" \/>[^]*?<\/intent-filter>/);
+    expect(androidManifest).toMatch(/<intent-filter android:autoVerify="true">[^]*?<data android:scheme="https" android:host="ovis\.ninehills\.tech" android:pathPrefix="\/s\/" \/>[^]*?<\/intent-filter>/);
   });
 });
 
