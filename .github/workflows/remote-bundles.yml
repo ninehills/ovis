@@ -41,10 +41,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, pty: linux-x64 }
-          - { os: ubuntu-24.04-arm, pty: linux-arm64 }
-          - { os: macos-15, pty: darwin-universal }
-          - { os: macos-15-intel, pty: darwin-universal }
+          - { os: ubuntu-24.04, pty: linux-x64, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, pty: linux-arm64, target: linux-arm64 }
+          - { os: macos-15-intel, pty: darwin-universal, target: darwin-arm64 }
+          - { os: macos-15-intel, pty: darwin-universal, target: darwin-x64 }
     runs-on: ${{ fromJSON(matrix.os == 'macos-15' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.CI_MAC_LABELS || toJSON(matrix.os)) }}
     env:
       HERDR_BUNDLE_PTY_SIDECAR: ${{ github.workspace }}/pty-sidecar/ovis-pty-sidecar-${{ matrix.pty }}
@@ -60,11 +60,14 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck && bun run build
       - run: bun scripts/pty-sidecar.ts build ${{ matrix.pty }} pty-sidecar
-      - run: bun run scripts/build-remote-bundle.ts
-      - run: bun run scripts/remote-bundle-smoke.ts
+      - env:
+          BUNDLE_TARGET: ${{ matrix.target }}
+        run: bun run scripts/build-remote-bundle.ts "$BUNDLE_TARGET"
+      - if: matrix.target != 'darwin-arm64'
+        run: bun run scripts/remote-bundle-smoke.ts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: remote-${{ matrix.os }}
+          name: remote-${{ matrix.target }}
           path: remote-bundles/*
   # A pull request's Linux job also assembles the Windows bundle that smoke-windows starts and runs the SSH checks:
   # what bundle-windows and ssh do for a tag or a manual run, on one hosted runner instead of three. Each part runs

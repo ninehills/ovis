@@ -21,9 +21,9 @@ const HC_LIVE = `\${{ ${FORK_GUARD} || fromJSON(vars.CI_HC_LIVE_LABELS || '"ubun
 const ROUTED_WINDOWS = "${{ fromJSON(needs.changes.outputs.windows) }}";
 // the Rust PTY host: the runners with the Rust toolchain, or hosted (forks always)
 const ROUTED_RUST = "${{ fromJSON(needs.changes.outputs.rust) }}";
-// ci.yml's macOS session job: a fork stays on macos-15
-const MAC_FORK_GUARD = "github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'macos-15'";
-const MAC = `\${{ ${MAC_FORK_GUARD} || fromJSON(github.workflow == 'CI' && vars.CI_MAC_LABELS || '"macos-15"') }}`;
+// ci.yml's macOS session job: a fork stays on macos-15-intel
+const MAC_FORK_GUARD = "github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'macos-15-intel'";
+const MAC = `\${{ ${MAC_FORK_GUARD} || fromJSON(github.workflow == 'CI' && vars.CI_MAC_LABELS || '"macos-15-intel"') }}`;
 const MAC_PULL_REQUEST = "${{ fromJSON(matrix.os == 'macos-15' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.CI_MAC_LABELS || toJSON(matrix.os)) }}";
 const HOSTED = /^(ubuntu|windows|macos)-[\w.-]+$/;
 const hostedOnly = (label: string, expression: string): string => `\${{ inputs.hosted_only && '${label}' || ${expression.slice("${{ ".length)}`;
@@ -58,7 +58,7 @@ function forkSafe(job: Job & { strategy?: { matrix?: { include?: { os?: unknown 
   if (typeof runsOn !== "string") return null;
   if (HOSTED.test(runsOn)) return "hosted";
   if (runsOn === LIGHT || runsOn === HOSTED_ONLY_LIGHT) return "light";
-  if (runsOn === MAC || runsOn === hostedOnly("macos-15", MAC)) return "mac";
+  if (runsOn === MAC || runsOn === hostedOnly("macos-15-intel", MAC)) return "mac";
   if (runsOn === ROUTED || runsOn === hostedOnly("ubuntu-24.04", ROUTED)) return "routed";
   if (runsOn === ROUTED_FAST || runsOn === hostedOnly("ubuntu-24.04", ROUTED_FAST)) return "routed (fast)";
   if (runsOn === ROUTED_INTEGRATION || runsOn === hostedOnly("ubuntu-24.04", ROUTED_INTEGRATION)) return "routed (integration)";
@@ -92,9 +92,9 @@ describe("self-hosted runners and fork pull requests", () => {
     for (const os of ["macos-15-intel", "ubuntu-24.04", "ubuntu-24.04-arm"]) expect(run(os, "pull_request", "devswha/ovis")).toBe(os);
   });
 
-  test("ci.yml's macOS session job keeps forks on macos-15 and stays there while CI_MAC_LABELS is unset", () => {
+  test("ci.yml's macOS session job keeps forks on macos-15-intel and stays there while CI_MAC_LABELS is unset", () => {
     const ci = workflows.find(({ name }) => name === "ci.yml")!.workflow;
-    expect(ci.jobs["macos-session"]!["runs-on"]).toBe(hostedOnly("macos-15", MAC));
+    expect(ci.jobs["macos-session"]!["runs-on"]).toBe(hostedOnly("macos-15-intel", MAC));
     expect((ci.jobs["macos-session"] as Job & { env?: Record<string, string> }).env?.["CLAUDE_CONFIG_DIR"]).toBe("");
     expect(MAC.indexOf(MAC_FORK_GUARD)).toBe(4);
     expect(MAC.indexOf("vars.")).toBeGreaterThan(MAC.indexOf(MAC_FORK_GUARD));
@@ -185,7 +185,7 @@ describe("ci.yml's hosted_only input", () => {
     const topic = { ...push, github: { ...push.github, ref: "refs/heads/topic" }, vars: { CI_MAC_LABELS: '["self-hosted","self-hosted-ovis-mac"]' } };
     expect(evaluateValue(MAC, topic)).toEqual(["self-hosted", "self-hosted-ovis-mac"]);
     expect(evaluateValue(MAC, { ...topic, github: { ...topic.github, ref: "refs/heads/main" } })).toEqual(["self-hosted", "self-hosted-ovis-mac"]);
-    expect(evaluateValue(MAC, { ...topic, github: { ...topic.github, workflow: "Release" } })).toBe("macos-15");
+    expect(evaluateValue(MAC, { ...topic, github: { ...topic.github, workflow: "Release" } })).toBe("macos-15-intel");
     expect(evaluateValue(ROUTED, { ...push, needs: { changes: { outputs: { linux: '"ubuntu-24.04"' } } } })).toBe("ubuntu-24.04");
   });
 
@@ -246,7 +246,7 @@ describe("ci.yml's hosted_only input", () => {
       "jobs.changes.steps.route.env.HOSTED_ONLY: ${{ inputs.hosted_only }}",
       runner("windows-install", "windows-latest", ROUTED_WINDOWS),
       cache("windows-install", "save"),
-      runner("macos-session", "macos-15", MAC),
+      runner("macos-session", "macos-15-intel", MAC),
       cache("macos-session", "save"),
       runner("rust-pty-host", "ubuntu-24.04", ROUTED_RUST),
       cache("rust-pty-host", "save"),

@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { mergeFeeds } from "./feed.ts";
 import { installedHelpers, releaseHelpers } from "./native.ts";
 import { stageServerArtifact } from "../../../scripts/server-artifact.ts";
-import { BUN, BUN_LICENSE, BUN_VERSION, download, HC, HC_VERSION, hostTarget, sha256, type Pinned } from "./runtimes.ts";
+import { BUN, BUN_LICENSE, BUN_VERSION, download, HC, HC_VERSION, hostTarget, sha256, TARGETS, type Pinned, type Target } from "./runtimes.ts";
 import { updateFeed, writeStagingMarker } from "../src/stagingProfile.ts";
 
 const here = resolve(import.meta.dir, "..");
@@ -16,7 +16,11 @@ if (step === "merge-feed") {
   writeFileSync(out, mergeFeeds(inputs.map((name) => ({ name, text: readFileSync(name, "utf8") }))));
   process.exit(0);
 }
-const target = hostTarget();
+const requestedTarget = process.env["OVIS_DESKTOP_TARGET"]?.trim();
+if (requestedTarget && !(TARGETS as readonly string[]).includes(requestedTarget)) {
+  throw new Error(`OVIS_DESKTOP_TARGET must be one of ${TARGETS.join(", ")}, not ${requestedTarget}`);
+}
+const target = (requestedTarget as Target | undefined) ?? hostTarget();
 const windows = target === "win32-x64";
 const exe = windows ? ".exe" : "";
 const cache = join(here, ".cache", target);
@@ -74,10 +78,12 @@ async function stageAll(): Promise<void> {
   // THIRD-PARTY-NOTICES is a folder in the Windows zip, with ConPTY's license and notice in it
   for (const name of ["LICENSE", "THIRD-PARTY-NOTICES"]) cpSync(join(runtimes, "hc", name), join(stage, "licenses", "herdr-core", name), { recursive: true });
   cpSync(join(runtimes, "bun-LICENSE.md"), join(stage, "licenses", "bun", "LICENSE.md"));
-  const hc = (await sh([join(stage, "bin", `herdr-core${exe}`), "--version"], stage)).trim();
-  if (hc !== `hc ${HC_VERSION}`) throw new Error(`The staged herdr-core says "${hc}", not hc ${HC_VERSION}`);
-  const bun = (await sh([join(stage, "bin", `bun${exe}`), "--version"], stage)).trim();
-  if (bun !== BUN_VERSION) throw new Error(`The staged Bun says ${bun}, not ${BUN_VERSION}`);
+  if (target === hostTarget()) {
+    const hc = (await sh([join(stage, "bin", `herdr-core${exe}`), "--version"], stage)).trim();
+    if (hc !== `hc ${HC_VERSION}`) throw new Error(`The staged herdr-core says "${hc}", not hc ${HC_VERSION}`);
+    const bun = (await sh([join(stage, "bin", `bun${exe}`), "--version"], stage)).trim();
+    if (bun !== BUN_VERSION) throw new Error(`The staged Bun says ${bun}, not ${BUN_VERSION}`);
+  }
 
   await sh(["bun", "run", "build"], repo);
   const tag = process.env["OVIS_RELEASE_TAG"]?.trim();

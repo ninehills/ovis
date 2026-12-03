@@ -749,7 +749,7 @@ describe("ci.yml", () => {
     // GitHub-hosted unless CI_HC_LIVE_LABELS moves it; the event only keeps a fork's pull request hosted
     "jobs.herdr-core-live.runs-on": "${{ inputs.hosted_only && 'ubuntu-24.04' || github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.CI_HC_LIVE_LABELS || '\"ubuntu-24.04\"') }}",
     "jobs.integration-browser.runs-on": LIGHT,
-    "jobs.macos-session.runs-on": "${{ inputs.hosted_only && 'macos-15' || github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'macos-15' || fromJSON(github.workflow == 'CI' && vars.CI_MAC_LABELS || '\"macos-15\"') }}",
+    "jobs.macos-session.runs-on": "${{ inputs.hosted_only && 'macos-15-intel' || github.event.pull_request && github.event.pull_request.head.repo.full_name != github.repository && 'macos-15-intel' || fromJSON(github.workflow == 'CI' && vars.CI_MAC_LABELS || '\"macos-15-intel\"') }}",
     "jobs.changes.steps.route.env.EVENT_NAME": "${{ github.event_name }}",
     "jobs.changes.steps.route.env.HEAD_REPO": "${{ github.event.pull_request.head.repo.full_name }}",
     // only which machine a draft's Native Windows install fails on: empty for a push to main and for a Release run alike
@@ -779,8 +779,8 @@ describe("ci.yml", () => {
       `remote-bundles.yml: ${pullRequestOnly}`,
     ]);
     const ciRead = reads.find((read) => read.startsWith("ci.yml: "))!;
-    expect(ciRead).toContain("inputs.hosted_only && 'macos-15' || ");
-    expect(ciRead).toContain("fromJSON(github.workflow == 'CI' && vars.CI_MAC_LABELS || '\"macos-15\"')");
+    expect(ciRead).toContain("inputs.hosted_only && 'macos-15-intel' || ");
+    expect(ciRead).toContain("fromJSON(github.workflow == 'CI' && vars.CI_MAC_LABELS || '\"macos-15-intel\"')");
   });
 
   it("reads the event and the run's inputs only where a push run may differ from Release's own", () => {
