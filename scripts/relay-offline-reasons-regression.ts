@@ -39,7 +39,7 @@ import { CHECK_GAP_MS } from "../src/lib/relay/pcSweep.ts";
 import { chromePath } from "./chrome-path.ts";
 import { loadPagesSite, pagesResponse, type PagesSite } from "./pages-static.ts";
 import { relayBrowserSocket } from "./relay-browser-bridge.ts";
-import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fetchFakeAccount, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
 const APP = "https://ovis.ninehills.tech";
 const RELAY = "wss://relay.test";
@@ -200,8 +200,7 @@ async function walkOne(browser: Browser, site: PagesSite, run: Run, arriveHere: 
       await route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ pcs: directory() }) });
       return;
     }
-    const body = request.postDataBuffer();
-    const answer = await fake.fetch(new Request(request.url(), { method: request.method(), headers: request.headers(), ...(body === null ? {} : { body: new Uint8Array(body) }) }));
+    const answer = await fetchFakeAccount(fake, request, APP);
     const location = answer.headers.get("location");
     if (answer.status === 302 && location !== null && location.startsWith(`${APP}/`)) {
       await route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><meta http-equiv="refresh" content="0;url=${location.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}">` });

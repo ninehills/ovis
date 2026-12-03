@@ -31,7 +31,7 @@ import { importPublicKey } from "../shared/relay-e2ee.ts";
 import { chromePath } from "./chrome-path.ts";
 import { servePagesSite } from "./pages-static.ts";
 import { relayBrowserSocket } from "./relay-browser-bridge.ts";
-import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fetchFakeAccount, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
 const APP = "https://ovis.ninehills.tech";
 const ACCOUNT_SERVICE = "https://account.ovis.sh";
@@ -137,8 +137,7 @@ async function device(browser: Browser, site: string, size: Size, eligible: bool
       keys.push(key);
       return route.fulfill({ status: 200, headers: cors, json: { no: fake.registerDevice(account, key, label ?? "Phone", eligible), key } });
     }
-    const body = request.postDataBuffer();
-    const answer = await fake.fetch(new Request(request.url(), { method: request.method(), headers: request.headers(), ...(body === null ? {} : { body: new Uint8Array(body) }) }));
+    const answer = await fetchFakeAccount(fake, request, APP);
     // the provider's way back to the app is a new navigation, which the app.ovis.sh route serves
     const location = answer.headers.get("location");
     if (answer.status === 302 && location?.startsWith(`${APP}/`)) {

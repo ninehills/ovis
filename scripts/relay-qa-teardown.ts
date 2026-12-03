@@ -32,6 +32,39 @@ export async function fulfillHostedShell(route: Route, answer: Response | APIRes
   await route.fulfill({ status, headers, body });
 }
 
+export async function fetchFakeAccount(
+  fake: { fetch(request: Request): Promise<Response> },
+  request: { url(): string; method(): string; headers(): Record<string, string>; postDataBuffer(): Buffer | null },
+  appOrigin: string,
+): Promise<Response> {
+  const url = new URL(request.url());
+  const redirect = `${appOrigin}/`;
+  const fakeRedirect = "https://app.ovis.sh/";
+  if (url.pathname.startsWith("/v1/signin/") && url.searchParams.get("redirect_uri") === redirect) {
+    url.searchParams.set("redirect_uri", fakeRedirect);
+  }
+  let body = request.postDataBuffer();
+  if (body !== null && url.pathname === "/v1/token") {
+    try {
+      const parsed = JSON.parse(body.toString("utf8")) as Record<string, unknown>;
+      if (parsed["redirect_uri"] === redirect) {
+        parsed["redirect_uri"] = fakeRedirect;
+        body = Buffer.from(JSON.stringify(parsed), "utf8");
+      }
+    } catch { /* leave non-JSON bodies untouched */ }
+  }
+  const answer = await fake.fetch(new Request(url.href, {
+    method: request.method(),
+    headers: request.headers(),
+    ...(body === null ? {} : { body: new Uint8Array(body) }),
+  }));
+  const location = answer.headers.get("location");
+  if (location === null || !location.startsWith(fakeRedirect)) return answer;
+  const rewritten = new Headers(answer.headers);
+  rewritten.set("location", `${appOrigin}${location.slice("https://app.ovis.sh".length)}`);
+  return new Response(answer.body, { status: answer.status, statusText: answer.statusText, headers: rewritten });
+}
+
 export function whileOpen(context: BrowserContext, handler: (route: Route) => Promise<void>): (route: Route) => Promise<void> {
   return async (route) => {
     try {

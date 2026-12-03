@@ -30,6 +30,8 @@ function tailscaleStatus(): string {
 }
 
 export async function checkConnectDialogScroll(browser: Browser): Promise<void> {
+  const savedAccountService = process.env["OVIS_ACCOUNT_SERVICE_URL"];
+  process.env["OVIS_ACCOUNT_SERVICE_URL"] = "https://account.ovis.sh";
   const stateDir = mkdtempSync(join(tmpdir(), "ovis-connect-scroll-"));
   const sshDir = join(stateDir, "ssh");
   mkdirSync(sshDir);
@@ -108,6 +110,8 @@ export async function checkConnectDialogScroll(browser: Browser): Promise<void> 
     await context.close();
     server.stop();
     rmSync(stateDir, { recursive: true, force: true });
+    if (savedAccountService === undefined) delete process.env["OVIS_ACCOUNT_SERVICE_URL"];
+    else process.env["OVIS_ACCOUNT_SERVICE_URL"] = savedAccountService;
   }
 }
 

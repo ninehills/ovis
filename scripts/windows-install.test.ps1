@@ -1540,7 +1540,8 @@ public static class HcStandIn {
     $settings = Join-Path $env:USERPROFILE '.config\ovis\env'
     $launcherFile = Join-Path $ovisHome 'start-ovis.ps1'
     Assert ((Test-Path (Join-Path $ovisHome 'bin\ovis-server.exe')) -and -not $state.linkedRoot -and -not (Test-Path (Join-Path $ovisHome 'plugin'))) "On herdr-core the release must be installed with no herdr plugin: $said"
-    Assert (([IO.File]::ReadAllText($settings)) -ceq "OVIS_RUNTIME=herdr-core`nOVIS_HC_BIN=$hcExe`n" -and (Get-Content -Raw (Join-Path $ovisHome 'runtime')).Trim() -eq 'herdr-core') "The runtime and its hc must be written to Ovis's settings: $([IO.File]::ReadAllText($settings))"
+    $selfHostDefaults = "OVIS_RELAY_URL=wss://ovis.ninehills.tech`nOVIS_RELAY_APP_URL=https://ovis.ninehills.tech`nOVIS_ACCOUNT_SERVICE_URL=off`nOVIS_TELEMETRY=0`n"
+    Assert (([IO.File]::ReadAllText($settings)) -ceq "OVIS_RUNTIME=herdr-core`nOVIS_HC_BIN=$hcExe`n$selfHostDefaults" -and (Get-Content -Raw (Join-Path $ovisHome 'runtime')).Trim() -eq 'herdr-core') "The runtime and its hc must be written to Ovis's settings: $([IO.File]::ReadAllText($settings))"
     Assert ($state.coreRunValue -eq "`"$powershellExe`" -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launcherFile`"" -and $null -eq $state.runValue) "Ovis, not herdr, must start at sign-in: $($state.coreRunValue) / $($state.runValue)"
     $launcherText = Get-Content -Raw $launcherFile
     Assert ($launcherText.Contains("HERDR_PLUGIN_CONFIG_DIR = '$(Join-Path $env:USERPROFILE '.config\ovis')'") -and $launcherText.Contains("HERDR_PLUGIN_STATE_DIR = '$(Join-Path $env:USERPROFILE '.local\state\ovis')'")) "The sign-in start must name Ovis's own settings and state: $launcherText"
@@ -1550,7 +1551,7 @@ public static class HcStandIn {
     Remove-Item Env:\OVIS_RUNTIME
     $state.coreDown = $false; $state.herdrStarts = @()
     $again = & $copy -Ref 'v1.2.3' 6>&1 | Out-String
-    Assert ($again -match 'nothing to do' -and -not $state.herdrStarts -and ([IO.File]::ReadAllText($settings)) -ceq "OVIS_RUNTIME=herdr-core`nOVIS_HC_BIN=$hcExe`n") "A rerun must stay on herdr-core and start nothing that runs: $again"
+    Assert ($again -match 'nothing to do' -and -not $state.herdrStarts -and ([IO.File]::ReadAllText($settings)) -ceq "${selfHostDefaults}OVIS_RUNTIME=herdr-core`nOVIS_HC_BIN=$hcExe`n") "A rerun must stay on herdr-core and start nothing that runs: $again"
     $message = ''
     try { & $copy -Ref 'feat/windows-install' } catch { $message = $_.Exception.Message }
     Assert ($message -match 'OVIS_RUNTIME=herdr') "A branch must be refused on herdr-core: $message"
@@ -1564,7 +1565,7 @@ public static class HcStandIn {
     $moved = & $copy -Ref 'v1.2.3' 6>&1 | Out-String
     $settings = Join-Path $env:USERPROFILE '.config\ovis\env'
     Assert (-not $state.linkedRoot -and ($state.coreStops -join '|') -eq (Join-Path $env:XDG_STATE_HOME 'herdr\plugins\devswha.ovis')) "The plugin's server must be stopped with herdr's state dir, and the plugin uninstalled: $($state.coreStops -join '|') $moved"
-    Assert (([IO.File]::ReadAllText($settings)) -ceq "OVIS_TOKEN=kept`nOVIS_RUNTIME=herdr-core`nOVIS_HC_BIN=$hcExe`n") "The plugin's settings must come along: $([IO.File]::ReadAllText($settings))"
+    Assert (([IO.File]::ReadAllText($settings)) -ceq "OVIS_TOKEN=kept`nOVIS_RUNTIME=herdr-core`nOVIS_HC_BIN=$hcExe`n$selfHostDefaults") "The plugin's settings must come along: $([IO.File]::ReadAllText($settings))"
     Assert ($null -eq $state.runValue -and $state.coreRunValue) "herdr's sign-in start must give way to Ovis's: $($state.runValue) / $($state.coreRunValue)"
 
     & $coreRun 'refused'

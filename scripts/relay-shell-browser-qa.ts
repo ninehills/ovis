@@ -48,7 +48,7 @@ import { assertCspClean, watchCsp } from "./csp-violations.ts";
 import type { CspWatch } from "./csp-violations.ts";
 import { servePagesSite } from "./pages-static.ts";
 import { relayBrowserSocket, relayServerTree } from "./relay-browser-bridge.ts";
-import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fetchFakeAccount, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 import type { RelayServerTree } from "./relay-browser-bridge.ts";
 import { relayShellQaVersions } from "./relay-shell-qa-versions.ts";
 import { openSettingsFolds, openSettingsPage } from "./settings-page.ts";
@@ -567,8 +567,7 @@ async function legacyRelayShellQa(tree: RelayServerTree): Promise<void> {
         const request = route.request();
         const cors = { "access-control-allow-origin": APP, "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "GET, POST, PUT, DELETE" };
         if (request.method() === "OPTIONS") { await route.fulfill({ status: 204, headers: cors }); return; }
-        const body = request.postDataBuffer();
-        const answer = await fake.fetch(new Request(request.url(), { method: request.method(), headers: request.headers(), ...(body === null ? {} : { body }) }));
+        const answer = await fetchFakeAccount(fake, request, APP);
         // a redirect fulfilled here is followed on the network, past these routes (to the real app.ovis.sh): the sign-in's
         // way back is a new navigation instead, which the app.ovis.sh route serves
         const location = answer.headers.get("location");

@@ -12,7 +12,7 @@ import { FakeAccountService } from "../shared/account-service-fake.ts";
 import { chromePath } from "./chrome-path.ts";
 import { directoryOf, fleetOf } from "./relay-dashboard-fixtures.ts";
 import { servePagesSite } from "./pages-static.ts";
-import { closeMarked, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
+import { closeMarked, fetchFakeAccount, fulfillHostedShell, whileOpen } from "./relay-qa-teardown.ts";
 
 const APP = "https://ovis.ninehills.tech";
 const evidence = process.env["UI_EVIDENCE_DIR"];
@@ -53,8 +53,7 @@ try {
             await route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ pcs: directoryOf(fleetOf("FREADY"), Date.now()) }) });
             return;
           }
-          const body = request.postDataBuffer();
-          const answer = await fake.fetch(new Request(request.url(), { method: request.method(), headers: request.headers(), ...(body === null ? {} : { body }) }));
+          const answer = await fetchFakeAccount(fake, request, APP);
           const location = answer.headers.get("location");
           if (answer.status === 302 && location?.startsWith(APP)) {
             await route.fulfill({ status: 200, contentType: "text/html", body: `<!doctype html><meta http-equiv="refresh" content="0;url=${location.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}">` });
