@@ -812,7 +812,7 @@ chmod +x "$last"
     expect(gradle).toContain('file("hosted-origin.properties")');
     expect(gradle).toContain('getProperty("appOrigin", "https://ovis.ninehills.tech")');
     const xcconfig = readFileSync(join(app, "ios/hosted-origin.xcconfig"), "utf8");
-    expect(xcconfig).toContain("OVIS_APP_ORIGIN = https:/$()/app.ovis.sh\n");
+    expect(xcconfig).toContain("OVIS_APP_ORIGIN = https:/$()/ovis.ninehills.tech\n");
     expect(xcconfig).toContain("\n#include? \"hosted-origin.generated.xcconfig\"");
     expect(readFileSync(join(app, "ios/App/App/Info.plist"), "utf8")).toMatch(/<key>OvisAppOrigin<\/key>\s*<string>\$\(OVIS_APP_ORIGIN\)<\/string>/);
     // the App target's Debug and Release configurations both build on it

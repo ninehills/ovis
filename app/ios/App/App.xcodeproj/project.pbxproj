@@ -582,7 +582,7 @@
 					"@executable_path/Frameworks",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
-				OVIS_PUSH_RELAY = "https://push.ovis.sh";
+				OVIS_PUSH_RELAY = "";
 				PRODUCT_BUNDLE_IDENTIFIER = sh.ovis.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -604,7 +604,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OVIS_PUSH_RELAY = "https://push.ovis.sh";
+				OVIS_PUSH_RELAY = "";
 				PRODUCT_BUNDLE_IDENTIFIER = sh.ovis.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

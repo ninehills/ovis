@@ -518,6 +518,86 @@ jobs:
           cd "$RUNNER_TEMP/android"
           sha256sum --check Ovis-android.apk.sha256
           gh release upload "$RELEASE_TAG" Ovis-android.apk Ovis-android.apk.sha256 --clobber
+  ios-build:
+    needs: [publish, shell-build]
+    if: github.repository == 'ninehills/ovis' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-ci
+        with:
+          node: 'true'
+          cache: none
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-shell
+          path: ${{ runner.temp }}/shell
+      - run: bun install --frozen-lockfile
+      - name: Install app dependencies
+        working-directory: app
+        run: bun install --frozen-lockfile
+      - name: Build the pages and carried shell
+        working-directory: app
+        env:
+          OVIS_APP_URL: https://ovis.ninehills.tech
+          OVIS_APP_ACCOUNT: '0'
+          OVIS_APP_SHELL: bundled
+          OVIS_APP_SHELL_ARCHIVE: ${{ runner.temp }}/shell/dist-shell.tar.gz
+          OVIS_APP_SHELL_SHA256: ${{ needs.shell-build.outputs.sha256 }}
+          OVIS_APP_SHELL_TAG: v${{ inputs.version }}
+        run: |
+          bun run build:web
+          bunx cap sync ios
+      - name: Build unsigned iOS app
+        working-directory: app/ios/App
+        run: |
+          set -euo pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" build
+      - name: Package Ovis-ios-unsigned.ipa
+        run: |
+          set -euo pipefail
+          app_path="$RUNNER_TEMP/ios-build/Build/Products/Release-iphoneos/App.app"
+          test -d "$app_path" || { echo "::error::$app_path was not built." >&2; exit 1; }
+          mkdir -p "$RUNNER_TEMP/ios-ipa/Payload" "$RUNNER_TEMP/ios"
+          cp -R "$app_path" "$RUNNER_TEMP/ios-ipa/Payload/App.app"
+          (cd "$RUNNER_TEMP/ios-ipa" && zip -r -y -q "$RUNNER_TEMP/ios/Ovis-ios-unsigned.ipa" Payload)
+          cd "$RUNNER_TEMP/ios"
+          test -s Ovis-ios-unsigned.ipa
+          shasum -a 256 Ovis-ios-unsigned.ipa > Ovis-ios-unsigned.ipa.sha256
+          cat Ovis-ios-unsigned.ipa.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ovis-ios
+          path: ${{ runner.temp }}/ios/Ovis-ios-unsigned.ipa*
+          if-no-files-found: error
+  ios-attach:
+    needs: ios-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ovis-ios
+          path: ${{ runner.temp }}/ios
+      - name: Attach Ovis-ios-unsigned.ipa to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: v${{ inputs.version }}
+        run: |
+          cd "$RUNNER_TEMP/ios"
+          sha256sum --check Ovis-ios-unsigned.ipa.sha256
+          gh release upload "$RELEASE_TAG" Ovis-ios-unsigned.ipa Ovis-ios-unsigned.ipa.sha256 --clobber
   # after desktop: either app job may make the release latest, and releases/latest/download must then
   # hold the desktop installers and feeds too; a failed desktop job holds them back until it is rerun
   windows-app:

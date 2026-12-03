@@ -320,7 +320,7 @@ public class OvisPushPlugin: CAPPlugin, CAPBridgedPlugin, NotificationHandlerPro
     }
 
     private func register(token: String, vapidKey: String, environment: String) async throws -> String {
-        let relay = (Bundle.main.object(forInfoDictionaryKey: "OvisPushRelay") as? String) ?? "https://push.ovis.sh"
+        let relay = (Bundle.main.object(forInfoDictionaryKey: "OvisPushRelay") as? String) ?? ""
         guard let url = URL(string: relay + "/v1/register") else { throw Failure.configuration }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.httpMethod = "POST"
